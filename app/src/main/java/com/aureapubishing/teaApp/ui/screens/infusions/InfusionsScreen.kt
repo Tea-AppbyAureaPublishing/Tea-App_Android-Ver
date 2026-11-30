@@ -1,3 +1,4 @@
+
 package com.aureapubishing.teaApp.ui.screens.infusions
 
 import androidx.compose.foundation.Image
@@ -13,52 +14,116 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.aureapubishing.teaApp.R
+import com.aureapubishing.teaApp.data.remote.ApiClient
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 
 @Composable
 fun InfusionsScreen(onNext: () -> Unit) {
+
+    // Lista que recibiremos desde el backend.
+    var infusions by remember { mutableStateOf<List<Infusion>>(emptyList()) }
+
+    // Guardamos el error si falla la petición.
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+
+    // Consultamos el endpoint cuando se muestra la pantalla.
+    LaunchedEffect(Unit) {
+        try {
+            val response = ApiClient.apiService.getInfusions()
+
+            infusions = response.data.map { infusionDto ->
+                Infusion(
+                    id = infusionDto.id.toString(),
+                    nombre = infusionDto.name,
+                    tipo = infusionDto.category
+                        ?: infusionDto.plantParts.joinToString(", "),
+                    descripcion = "",
+                    notasSabor = infusionDto.tastingNotes.joinToString(", ") {
+                        it.label
+                    },
+                    esFavorito = false
+                )
+            }
+
+            errorMessage = null
+
+        } catch (e: Exception) {
+            errorMessage = "No se han podido cargar las infusiones."
+        }
+    }
+
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
-        Column(
+        LazyColumn(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 32.dp, vertical = 24.dp),
+                .fillMaxSize()
+                .padding(horizontal = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(18.dp)
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+            contentPadding = PaddingValues(
+                top = 24.dp,
+                bottom = 100.dp
+            )
         ) {
-            Text(
-                text = "Infusiones",
-                style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.tertiary
-            )
+            // Título
+            item {
+                Text(
+                    text = "Infusiones",
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = MaterialTheme.colorScheme.tertiary
+                )
+            }
 
-            InfusiosSearchBar()
+            // Barra de búsqueda
+            item {
+                InfusiosSearchBar()
+            }
 
-            InfusionsFilterBar()
+            // Barra de filtros
+            item {
+                InfusionsFilterBar()
+            }
 
-            InfusionsCard(
-                //infusion = Infusion,
-                //onFavoriteClick = "prueba",
-                //onCardClick = "prueba1"
-            )
+            // Mensaje de error
+            if (errorMessage != null) {
+                item {
+                    Text(
+                        text = errorMessage!!,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
+
+            // Tarjetas de infusiones
+            items(
+                items = infusions,
+                key = { infusion -> infusion.id }
+            ) { infusion ->
+                InfusionsCard(infusion = infusion)
+            }
         }
 
         Button(
@@ -119,7 +184,6 @@ private fun InfusiosSearchBar() {
     }
 }
 
-
 @Composable
 private fun InfusionsFilterBar() {
     Surface(
@@ -162,7 +226,7 @@ private fun InfusionsFilterBar() {
     }
 }
 
-// Clase para traerse todos los datos y llamarlos desde la funcion
+// Modelo que utiliza la pantalla.
 data class Infusion(
     val id: String,
     val nombre: String,
@@ -171,19 +235,20 @@ data class Infusion(
     val notasSabor: String,
     val esFavorito: Boolean
 )
+
 @Composable
 private fun InfusionsCard(
-    //infusion: Infusion,
-    //onFavoriteClick: (String) -> Unit,
-    //onCardClick: (String) -> Unit
-){
+    infusion: Infusion
+) {
     Surface(
         modifier = Modifier
-            .fillMaxWidth(),
-            //.clickable { onCardClick(infusion.id) },
+            .fillMaxWidth()
+            .clickable {
+                // Más adelante conectaremos aquí el detalle de la infusión.
+            },
         shape = RoundedCornerShape(25.dp),
         color = MaterialTheme.colorScheme.surface
-    ){
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -192,38 +257,38 @@ private fun InfusionsCard(
                     vertical = 16.dp
                 ),
             verticalAlignment = Alignment.CenterVertically
-        ){
+        ) {
             Column(
                 modifier = Modifier
                     .weight(1f)
                     .padding(end = 12.dp)
             ) {
                 Text(
-                    //text = infusion.nombre,
-                    text = "Prueba",
+                    text = infusion.nombre,
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onPrimary
                 )
+
                 Text(
-                    //text = infusion.tipo,
-                    text = "Prueba tipo",
+                    text = infusion.tipo,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onPrimary
                 )
 
+                if (infusion.descripcion.isNotBlank()) {
+                    Spacer(modifier = Modifier.height(4.dp))
+
+                    Text(
+                        text = infusion.descripcion,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
-                    //text = infusion.descripcion,
-                    text = "Prueba descripción",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimary
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Text(
-                    //text = infusion.notasSabor,
-                    text = "Prueba nota sabor",
+                    text = infusion.notasSabor,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onPrimary
                 )
@@ -233,29 +298,24 @@ private fun InfusionsCard(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(50.dp)
             ) {
-                //IconButton(onClick = { onFavoriteClick(infusion.id )}) {
-                    Image(
-                        painter = painterResource(R.drawable.star),
-                        contentDescription = "favoritos",
-                        modifier = Modifier.size(24.dp),
-                        colorFilter = ColorFilter.tint(
-                            MaterialTheme.colorScheme.onPrimary
-                        )
+                Image(
+                    painter = painterResource(R.drawable.star),
+                    contentDescription = "Favoritos",
+                    modifier = Modifier.size(24.dp),
+                    colorFilter = ColorFilter.tint(
+                        MaterialTheme.colorScheme.onPrimary
                     )
-                //}
-
+                )
 
                 Image(
                     painter = painterResource(R.drawable.arrow),
-                    contentDescription = "favoritos",
+                    contentDescription = "Ver detalle",
                     modifier = Modifier.size(24.dp),
                     colorFilter = ColorFilter.tint(
                         MaterialTheme.colorScheme.onPrimary
                     )
                 )
             }
-
         }
-
     }
 }
