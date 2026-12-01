@@ -75,6 +75,10 @@ fun AppNavHost(
     onOpenProfile: () -> Unit,
     onLogin: () -> Unit,
     onLogout: () -> Unit,
+    selectedBenefits: List<String>,
+    selectedTastingNotes: List<String>,
+    onBenefitsApplied: (List<String>) -> Unit,
+    onTastingNotesApplied: (List<String>) -> Unit,
     modifier: Modifier = Modifier
 ) {
     NavHost(
@@ -108,7 +112,12 @@ fun AppNavHost(
             HomeScreen(
                 onNext = {
                     navController.navigateToTab(Screen.Infusions.route)
-                })
+                },
+                selectedBenefits = selectedBenefits,
+                selectedTastingNotes = selectedTastingNotes,
+                onBenefitsApplied = onBenefitsApplied,
+                onTastingNotesApplied = onTastingNotesApplied
+            )
         }
 
         composable(Screen.Infusions.route) {
@@ -162,6 +171,15 @@ fun MainScreen() {
     //Guarda en memoria con remember Saveable si estas logueado o no
     var isLoggedIn by rememberSaveable { mutableStateOf(false) }
 
+    // Selecciones aplicadas en los filtros de Inicio.
+    var selectedBenefits by rememberSaveable {
+        mutableStateOf(emptyList<String>())
+    }
+
+    var selectedTastingNotes by rememberSaveable {
+        mutableStateOf(emptyList<String>())
+    }
+
     // Único punto de entrada a Perfil: si no hay sesión, pide iniciarla
     val openProfile = {
         if (isLoggedIn) navController.navigateToTab(Screen.Profile.route)
@@ -192,6 +210,10 @@ fun MainScreen() {
                 onOpenProfile = openProfile,
                 onLogin = { isLoggedIn = true },
                 onLogout = { isLoggedIn = false },
+                selectedBenefits = selectedBenefits,
+                selectedTastingNotes = selectedTastingNotes,
+                onBenefitsApplied = { selectedBenefits = it },
+                onTastingNotesApplied = { selectedTastingNotes = it },
                 modifier = Modifier.weight(1f)
             )
         }
