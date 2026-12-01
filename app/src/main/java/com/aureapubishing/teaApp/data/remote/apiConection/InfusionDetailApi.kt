@@ -1,15 +1,15 @@
 
-package com.aureapubishing.teaApp.data.remote.dto
+package com.aureapubishing.teaApp.data.remote.apiConection
 
 import kotlinx.serialization.Serializable
 
 @Serializable
 data class InfusionDetailResponse(
-    val data: InfusionDetailDto
+    val data: InfusionDetailApi
 )
 
 @Serializable
-data class InfusionDetailDto(
+data class InfusionDetailApi(
     val id: Int,
     val name: String,
     val botanicalName: String? = null,

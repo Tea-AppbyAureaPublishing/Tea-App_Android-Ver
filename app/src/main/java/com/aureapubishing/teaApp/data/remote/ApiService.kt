@@ -1,8 +1,8 @@
 
 package com.aureapubishing.teaApp.data.remote
 
-import com.aureapubishing.teaApp.data.remote.dto.InfusionsResponse
-import com.aureapubishing.teaApp.data.remote.dto.InfusionDetailResponse
+import com.aureapubishing.teaApp.data.remote.apiConection.InfusionsResponse
+import com.aureapubishing.teaApp.data.remote.apiConection.InfusionDetailResponse
 import retrofit2.http.GET
 import retrofit2.http.Path
 
