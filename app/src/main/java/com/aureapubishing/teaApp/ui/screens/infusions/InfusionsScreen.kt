@@ -69,8 +69,8 @@ fun InfusionsScreen(onNext: () -> Unit) {
             errorMessage = null
 
         } catch (e: Exception) {
-            errorMessage = "No se han podido cargar las infusiones."
-        }
+        errorMessage = "Error: ${e.javaClass.simpleName} - ${e.message}"
+    }
     }
 
     Box(
