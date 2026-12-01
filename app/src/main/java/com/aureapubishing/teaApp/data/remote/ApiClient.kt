@@ -7,7 +7,8 @@ import okhttp3.MediaType.Companion.toMediaType
 
 object ApiClient {
 
-    private const val BASE_URL = "http://192.168.0.18:3000/"
+    //Ahora mismo solo funciona en Local de cada persona y cambiar la ip aquí |
+    private const val BASE_URL = "http://172.31.22.130:3000/"
 
     private val json = Json {
         ignoreUnknownKeys = true
