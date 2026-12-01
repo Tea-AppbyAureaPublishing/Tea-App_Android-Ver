@@ -1,15 +1,15 @@
-package com.aureapubishing.teaApp.data.remote.dto
+package com.aureapubishing.teaApp.data.remote.apiConection
 
 import kotlinx.serialization.Serializable
 
 @Serializable
 data class InfusionsResponse(
-    val data: List<InfusionDto>,
-    val pagination: PaginationDto? = null
+    val data: List<InfusionApi>,
+    val pagination: PaginationApi? = null
 )
 
 @Serializable
-data class PaginationDto(
+data class PaginationApi(
     val page: Int,
     val limit: Int,
     val total: Int,
@@ -17,19 +17,19 @@ data class PaginationDto(
 )
 
 @Serializable
-data class InfusionDto(
+data class InfusionApi(
     val id: Int,
     val name: String,
     val botanicalName: String? = null,
     val plantPart: String? = null,
     val plantParts: List<String> = emptyList(),
     val category: String? = null,
-    val benefits: List<TagDto> = emptyList(),
-    val tastingNotes: List<TagDto> = emptyList()
+    val benefits: List<TagApi> = emptyList(),
+    val tastingNotes: List<TagApi> = emptyList()
 )
 
 @Serializable
-data class TagDto(
+data class TagApi(
     val code: String,
     val label: String
 )
