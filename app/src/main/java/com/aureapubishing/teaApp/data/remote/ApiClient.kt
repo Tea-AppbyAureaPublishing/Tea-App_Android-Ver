@@ -9,7 +9,6 @@ import retrofit2.Retrofit
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import retrofit2.Retrofit
 import java.io.IOException
 import java.net.Inet4Address
 import java.net.NetworkInterface
