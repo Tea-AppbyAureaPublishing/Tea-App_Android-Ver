@@ -52,14 +52,14 @@ fun InfusionsScreen(onNext: () -> Unit) {
         try {
             val response = ApiClient.apiService.getInfusions()
 
-            infusions = response.data.map { infusionDto ->
+            infusions = response.data.map { infusionApi ->
                 Infusion(
-                    id = infusionDto.id.toString(),
-                    nombre = infusionDto.name,
-                    tipo = infusionDto.category
-                        ?: infusionDto.plantParts.joinToString(", "),
+                    id = infusionApi.id.toString(),
+                    nombre = infusionApi.name,
+                    tipo = infusionApi.category
+                        ?: infusionApi.plantParts.joinToString(", "),
                     descripcion = "",
-                    notasSabor = infusionDto.tastingNotes.joinToString(", ") {
+                    notasSabor = infusionApi.tastingNotes.joinToString(", ") {
                         it.label
                     },
                     esFavorito = false

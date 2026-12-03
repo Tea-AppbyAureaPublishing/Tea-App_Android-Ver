@@ -18,13 +18,13 @@ data class InfusionDetailApi(
     val category: String? = null,
     val description: String? = null,
     val safetyNotes: String? = null,
-    val benefits: List<TagDto> = emptyList(),
-    val tastingNotes: List<TagDto> = emptyList(),
-    val preparations: List<PreparationDto> = emptyList()
+    val benefits: List<TagApi> = emptyList(),
+    val tastingNotes: List<TagApi> = emptyList(),
+    val preparations: List<PreparationApi> = emptyList()
 )
 
 @Serializable
-data class PreparationDto(
+data class PreparationApi(
     val name: String? = null,
     val description: String? = null
 )
