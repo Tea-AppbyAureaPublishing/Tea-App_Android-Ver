@@ -12,7 +12,7 @@ interface BenefitDao {
 
     @Query("SELECT COUNT(*) FROM benefits")
     suspend fun countBenefits(): Int
-    @Query("SELECT * FROM benefits ORDER BY rowid ASC")
+    @Query("SELECT * FROM benefits")
     fun getAllBenefits(): Flow<List<BenefitEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

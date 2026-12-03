@@ -8,6 +8,7 @@ object CatalogSeed {
     val benefits = listOf(
         BenefitEntity("animo", null, "Estado de Ánimo"),
         BenefitEntity("mental", null, "Fatiga Mental"),
+        BenefitEntity("tos", null, "Tos"),
         BenefitEntity("gripe", null, "Congestión y Resfriado"),
         BenefitEntity("circulacion", null, "Circulación"),
         BenefitEntity("detox", null, "Detox"),
@@ -19,7 +20,6 @@ object CatalogSeed {
         BenefitEntity("inmune", null, "Sistema Inmune"),
         BenefitEntity("relajante", null, "Relajación"),
         BenefitEntity("diuretico", null, "Diurético"),
-        BenefitEntity("tos", null, "Tos"),
         BenefitEntity("sueno", null, "Descanso y Sueño"),
         BenefitEntity("menstrual", null, "Bienestar Menstrual"),
         BenefitEntity("apetito", null, "Apetito"),
