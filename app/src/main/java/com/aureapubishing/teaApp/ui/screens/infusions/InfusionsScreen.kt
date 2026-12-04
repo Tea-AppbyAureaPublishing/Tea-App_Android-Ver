@@ -23,7 +23,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
@@ -34,7 +33,6 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.aureapubishing.teaApp.R
-import com.aureapubishing.teaApp.data.remote.ApiClient
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 
@@ -47,31 +45,6 @@ fun InfusionsScreen(onNext: () -> Unit) {
     // Guardamos el error si falla la petición.
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
-    // Consultamos el endpoint cuando se muestra la pantalla.
-    LaunchedEffect(Unit) {
-        try {
-            val response = ApiClient.apiService.getInfusions()
-
-            infusions = response.data.map { infusionApi ->
-                Infusion(
-                    id = infusionApi.id.toString(),
-                    nombre = infusionApi.name,
-                    tipo = infusionApi.category
-                        ?: infusionApi.plantParts.joinToString(", "),
-                    descripcion = "",
-                    notasSabor = infusionApi.tastingNotes.joinToString(", ") {
-                        it.label
-                    },
-                    esFavorito = false
-                )
-            }
-
-            errorMessage = null
-
-        } catch (e: Exception) {
-        errorMessage = "Error: ${e.javaClass.simpleName} - ${e.message}"
-    }
-    }
 
     Box(
         modifier = Modifier.fillMaxSize()
