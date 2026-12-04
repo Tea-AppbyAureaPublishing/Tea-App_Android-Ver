@@ -8,12 +8,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -26,10 +22,7 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.rememberNavController
 import com.aureapubishing.teaApp.R
-import com.aureapubishing.teaApp.ui.layout.AppLayout
 import com.aureapubishing.teaApp.ui.screens.home.HomeScreen
 import com.aureapubishing.teaApp.ui.screens.infusions.InfusionsScreen
 import com.aureapubishing.teaApp.ui.screens.login.LoginScreen
@@ -75,6 +68,10 @@ fun AppNavHost(
     onOpenProfile: () -> Unit,
     onLogin: () -> Unit,
     onLogout: () -> Unit,
+    selectedBenefits: List<String>,
+    selectedTastingNotes: List<String>,
+    onBenefitsApplied: (List<String>) -> Unit,
+    onTastingNotesApplied: (List<String>) -> Unit,
     modifier: Modifier = Modifier
 ) {
     NavHost(
@@ -108,7 +105,12 @@ fun AppNavHost(
             HomeScreen(
                 onNext = {
                     navController.navigateToTab(Screen.Infusions.route)
-                })
+                },
+                selectedBenefits = selectedBenefits,
+                selectedTastingNotes = selectedTastingNotes,
+                onBenefitsApplied = onBenefitsApplied,
+                onTastingNotesApplied = onTastingNotesApplied
+            )
         }
 
         composable(Screen.Infusions.route) {
@@ -139,60 +141,6 @@ fun AppNavHost(
                 onConfirm = {
                     navController.popBackStack()
                 }
-            )
-        }
-    }
-}
-
-
-//Main es el centro de la app, lleva el control y observa las rutas
-@Composable
-fun MainScreen() {
-    val navController = rememberNavController()
-
-    val currentRoute = navController
-        .currentBackStackEntryAsState()
-        .value?.destination?.route
-
-    // Detecta si estás en Login o en Register
-    val isAccessScreen =
-        currentRoute == Screen.Login.route ||
-                currentRoute == Screen.Register.route
-
-    //Guarda en memoria con remember Saveable si estas logueado o no
-    var isLoggedIn by rememberSaveable { mutableStateOf(false) }
-
-    // Único punto de entrada a Perfil: si no hay sesión, pide iniciarla
-    val openProfile = {
-        if (isLoggedIn) navController.navigateToTab(Screen.Profile.route)
-        else navController.navigate(Screen.Login.route)
-    }
-
-    Scaffold(
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        bottomBar = {
-            if (!isAccessScreen) {
-                TeaBottomBar(
-                    currentRoute = currentRoute,
-                    onTabClick = { navController.navigateToTab(it) }
-                )
-            }
-        }
-    ) { innerPadding ->
-
-        AppLayout(
-            modifier = Modifier.padding(innerPadding),
-            showHeader = currentRoute != Screen.Login.route,
-            isProfile = currentRoute == Screen.Profile.route ||
-                    currentRoute == Screen.EditProfile.route,
-            onProfileClick = openProfile
-        ) {
-            AppNavHost(
-                navController = navController,
-                onOpenProfile = openProfile,
-                onLogin = { isLoggedIn = true },
-                onLogout = { isLoggedIn = false },
-                modifier = Modifier.weight(1f)
             )
         }
     }
