@@ -1,69 +1,183 @@
-
 package com.aureapubishing.teaApp.ui.screens.teas
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.aureapubishing.teaApp.R
+import com.aureapubishing.teaApp.ui.screens.teas.components.TeaCard
+import com.aureapubishing.teaApp.ui.screens.teas.components.TeasFilterBar
+import com.aureapubishing.teaApp.ui.screens.teas.components.TeasSearchBar
+import com.aureapubishing.teaApp.ui.viewmodel.TeaViewModel
 
 @Composable
-fun TeasScreen(onNext: () -> Unit) {
+fun TeasScreen(
+    onNext: () -> Unit,
+    onTeaClick: (Int) -> Unit,
+    viewModel: TeaViewModel = hiltViewModel()
+) {
+    val teas by viewModel.teas.collectAsState()
+    val isLoading by viewModel.isLoading.collectAsState()
+    val error by viewModel.error.collectAsState()
+
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 32.dp, vertical = 24.dp),
+                .fillMaxSize()
+                .padding(
+                    horizontal = 22.dp,
+                    vertical = 20.dp
+                ),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(18.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text(
                 text = "Listado de tés",
                 style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.tertiary
+                color = MaterialTheme.colorScheme.tertiary,
+                textAlign = TextAlign.Center
             )
 
             TeasSearchBar()
 
             TeasFilterBar()
+
+            when {
+                error != null && teas.isEmpty() -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Text(
+                            text = "No se ha podido cargar el catálogo.",
+                            color = MaterialTheme.colorScheme.error,
+                            textAlign = TextAlign.Center
+                        )
+
+                        Text(
+                            text = error ?: "",
+                            style = MaterialTheme.typography.bodySmall,
+                            textAlign = TextAlign.Center
+                        )
+
+                        Button(
+                            onClick = viewModel::refreshCatalog
+                        ) {
+                            Text("Reintentar")
+                        }
+                    }
+                }
+
+                isLoading && teas.isEmpty() -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "Cargando tés...",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+
+                teas.isEmpty() -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "Todavía no hay tés disponibles.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+
+                else -> {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        contentPadding = PaddingValues(
+                            top = 2.dp,
+                            bottom = 88.dp
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        items(
+                            items = teas,
+                            key = { tea -> tea.id }
+                        ) { tea ->
+                            TeaCard(
+                                tea = tea,
+                                onClick = {
+                                    onTeaClick(tea.id)
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (isLoading && teas.isNotEmpty()) {
+                Text(
+                    text = "Actualizando catálogo...",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+
+            if (error != null && teas.isNotEmpty()) {
+                Text(
+                    text = "No se pudo actualizar: $error",
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
         }
 
         Button(
             onClick = { },
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(24.dp)
-                .size(56.dp),
+                .padding(22.dp)
+                .size(58.dp),
             shape = CircleShape,
             colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
+                containerColor = MaterialTheme.colorScheme.tertiary,
+                contentColor = MaterialTheme.colorScheme.onTertiary
             ),
             contentPadding = PaddingValues(0.dp)
         ) {
@@ -72,82 +186,9 @@ fun TeasScreen(onNext: () -> Unit) {
                 contentDescription = "Añadir té",
                 modifier = Modifier.size(30.dp),
                 colorFilter = ColorFilter.tint(
-                    MaterialTheme.colorScheme.onPrimary
+                    MaterialTheme.colorScheme.onTertiary
                 )
             )
-        }
-    }
-}
-
-@Composable
-private fun TeasSearchBar() {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(50.dp),
-        color = MaterialTheme.colorScheme.surface
-    ) {
-        Row(
-            modifier = Modifier.padding(
-                horizontal = 16.dp,
-                vertical = 10.dp
-            ),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = "Busca por nombre",
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.outline
-            )
-
-            Image(
-                painter = painterResource(R.drawable.search),
-                contentDescription = "Buscar",
-                modifier = Modifier.size(24.dp)
-            )
-        }
-    }
-}
-
-
-@Composable
-private fun TeasFilterBar() {
-    Surface(
-        modifier = Modifier.fillMaxWidth(0.82f),
-        shape = RoundedCornerShape(50.dp),
-        color = MaterialTheme.colorScheme.outline
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            TextButton(
-                onClick = { },
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxSize()
-            ) {
-                Text(
-                    text = "Filtros",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-
-            TextButton(
-                onClick = { },
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxSize()
-            ) {
-                Text(
-                    text = "Ordenados",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
         }
     }
 }
