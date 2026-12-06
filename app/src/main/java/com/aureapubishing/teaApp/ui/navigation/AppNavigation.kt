@@ -30,6 +30,9 @@ import com.aureapubishing.teaApp.ui.screens.login.RegisterScreen
 import com.aureapubishing.teaApp.ui.screens.profile.EditProfileScreen
 import com.aureapubishing.teaApp.ui.screens.profile.ProfileScreen
 import com.aureapubishing.teaApp.ui.screens.teas.TeasScreen
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+import com.aureapubishing.teaApp.ui.screens.teas.detail.TeaDetailScreen
 
 //Mapa de rutas
 sealed class Screen(
@@ -46,6 +49,8 @@ sealed class Screen(
     data object Profile : Screen("perfil", "Perfil", R.drawable.profile)
     // data object CreateTea : Screen("createTea", "Crear té")
     data object EditProfile : Screen("editProfile", "Editar perfil")
+
+    data object TeaDetail : Screen("detalle-te", "Detalle del té")
 }
 
 //Páginas en la barra de Navegación
@@ -122,7 +127,29 @@ fun AppNavHost(
         }
 
         composable(Screen.Teas.route) {
-            TeasScreen(onNext = onOpenProfile)
+            TeasScreen(
+                onNext = onOpenProfile,
+                onTeaClick = { teaId ->
+                    navController.navigate(
+                        "${Screen.TeaDetail.route}/$teaId"
+                    )
+                }
+            )
+        }
+
+        composable(
+            route = "${Screen.TeaDetail.route}/{teaId}",
+            arguments = listOf(
+                navArgument("teaId") {
+                    type = NavType.IntType
+                }
+            )
+        ) {
+            TeaDetailScreen(
+                onBack = {
+                    navController.popBackStack()
+                }
+            )
         }
 
         composable(Screen.Profile.route) {
