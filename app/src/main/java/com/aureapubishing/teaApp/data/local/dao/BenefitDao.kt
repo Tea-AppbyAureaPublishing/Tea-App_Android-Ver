@@ -1,8 +1,7 @@
 package com.aureapubishing.teaApp.data.local.dao
 
 import androidx.room.Dao
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
+import androidx.room.Upsert
 import androidx.room.Query
 import com.aureapubishing.teaApp.data.local.entity.BenefitEntity
 import kotlinx.coroutines.flow.Flow
@@ -15,7 +14,7 @@ interface BenefitDao {
     @Query("SELECT * FROM benefits")
     fun getAllBenefits(): Flow<List<BenefitEntity>>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun insertAll(benefits: List<BenefitEntity>)
 
     @Query("DELETE FROM benefits")
