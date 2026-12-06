@@ -1,7 +1,9 @@
 package com.aureapubishing.teaApp.data.di
 
 import com.aureapubishing.teaApp.data.repository.CatalogRepositoryImpl
+import com.aureapubishing.teaApp.data.repository.TeaRepositoryImpl
 import com.aureapubishing.teaApp.domain.repository.CatalogRepository
+import com.aureapubishing.teaApp.domain.repository.TeaRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -17,4 +19,10 @@ abstract class RepositoryModule {
     abstract fun bindCatalogRepository(
         implementation: CatalogRepositoryImpl
     ): CatalogRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindTeaRepository(
+        implementation: TeaRepositoryImpl
+    ): TeaRepository
 }

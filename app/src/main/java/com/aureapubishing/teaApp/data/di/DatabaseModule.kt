@@ -2,8 +2,6 @@ package com.aureapubishing.teaApp.data.di
 
 import android.content.Context
 import androidx.room.Room
-import com.aureapubishing.teaApp.data.local.dao.BenefitDao
-import com.aureapubishing.teaApp.data.local.dao.TastingNoteDao
 import com.aureapubishing.teaApp.data.local.database.AppDatabase
 import dagger.Module
 import dagger.Provides
@@ -11,6 +9,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
+import com.aureapubishing.teaApp.data.local.dao.*
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -26,6 +25,7 @@ object DatabaseModule {
             AppDatabase::class.java,
             "tea_app_database"
         )
+            .addMigrations(AppDatabase.MIGRATION_1_2)
             .addCallback(AppDatabase.CALLBACK)
             .build()
     }
@@ -42,5 +42,46 @@ object DatabaseModule {
         database: AppDatabase
     ): TastingNoteDao {
         return database.tastingNoteDao()
+    }
+
+    @Provides
+    fun provideTeaTypeDao(database: AppDatabase): TeaTypeDao {
+        return database.teaTypeDao()
+    }
+
+    @Provides
+    fun provideTeaDao(database: AppDatabase): TeaDao {
+        return database.teaDao()
+    }
+
+    @Provides
+    fun providePreparationDao(database: AppDatabase): PreparationDao {
+        return database.preparationDao()
+    }
+
+    @Provides
+    fun providePreparationToolDao(database: AppDatabase): PreparationToolDao {
+        return database.preparationToolDao()
+    }
+
+    @Provides
+    fun provideTeaStoreListingDao(database: AppDatabase): TeaStoreListingDao {
+        return database.teaStoreListingDao()
+    }
+    @Provides
+    fun provideTeaBenefitDao(database: AppDatabase): TeaBenefitDao {
+        return database.teaBenefitDao()
+    }
+
+    @Provides
+    fun provideTeaTastingNoteDao(database: AppDatabase): TeaTastingNoteDao {
+        return database.teaTastingNoteDao()
+    }
+
+    @Provides
+    fun providePreparationToolCrossRefDao(
+        database: AppDatabase
+    ): PreparationToolCrossRefDao {
+        return database.preparationToolCrossRefDao()
     }
 }
