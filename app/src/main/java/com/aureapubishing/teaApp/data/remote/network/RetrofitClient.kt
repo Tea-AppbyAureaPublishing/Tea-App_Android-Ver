@@ -10,7 +10,7 @@ import retrofit2.Retrofit
 
 object RetrofitClient {
 
-    private const val BASE_URL = "https://api.aureapublishing.com"
+    private const val BASE_URL = "https://api.aureapublishing.com/"
 
     private val json = Json {
         ignoreUnknownKeys = true

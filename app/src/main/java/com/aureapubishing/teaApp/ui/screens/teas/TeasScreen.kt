@@ -31,6 +31,7 @@ import com.aureapubishing.teaApp.ui.screens.teas.components.TeaCard
 import com.aureapubishing.teaApp.ui.screens.teas.components.TeasFilterBar
 import com.aureapubishing.teaApp.ui.screens.teas.components.TeasSearchBar
 import com.aureapubishing.teaApp.ui.viewmodel.TeaViewModel
+import com.aureapubishing.teaApp.ui.screens.teas.components.TeaFilterOption
 
 @Composable
 fun TeasScreen(
@@ -41,6 +42,30 @@ fun TeasScreen(
     val teas by viewModel.teas.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val error by viewModel.error.collectAsState()
+    val searchQuery by viewModel.searchQuery.collectAsState()
+    val selectedTypes by viewModel.selectedTypes.collectAsState()
+    val selectedBenefits by viewModel.selectedBenefits.collectAsState()
+    val selectedNotes by viewModel.selectedNotes.collectAsState()
+
+    val searchResults by viewModel.searchResults.collectAsState()
+    val displayedTeas = searchResults ?: teas
+
+    val typeOptions = teas
+        .map { TeaFilterOption(it.type.name, it.type.name) }
+        .distinctBy { it.value }
+        .sortedBy { it.label }
+
+    val benefitOptions = teas
+        .flatMap { it.benefits }
+        .distinctBy { it.code }
+        .map { TeaFilterOption(it.code, it.label) }
+        .sortedBy { it.label }
+
+    val noteOptions = teas
+        .flatMap { it.tastingNotes }
+        .distinctBy { it.code }
+        .map { TeaFilterOption(it.code, it.label) }
+        .sortedBy { it.label }
 
     Box(
         modifier = Modifier.fillMaxSize()
@@ -62,9 +87,25 @@ fun TeasScreen(
                 textAlign = TextAlign.Center
             )
 
-            TeasSearchBar()
+            TeasSearchBar(
+                query = searchQuery,
+                onQueryChange = viewModel::setSearchQuery
+            )
 
-            TeasFilterBar()
+            TeasFilterBar(
+                typeOptions = typeOptions,
+                benefitOptions = benefitOptions,
+                noteOptions = noteOptions,
+                selectedTypes = selectedTypes,
+                selectedBenefits = selectedBenefits,
+                selectedNotes = selectedNotes,
+                onTypesChange = viewModel::setSelectedTypes,
+                onBenefitsChange = viewModel::setSelectedBenefits,
+                onNotesChange = viewModel::setSelectedNotes,
+                onApplyFilters = viewModel::applyFilters,
+                onClearFilters = viewModel::clearFilters,
+                onSortClick = viewModel::toggleSort
+            )
 
             when {
                 error != null && teas.isEmpty() -> {
@@ -137,7 +178,7 @@ fun TeasScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         items(
-                            items = teas,
+                            items = displayedTeas,
                             key = { tea -> tea.id }
                         ) { tea ->
                             TeaCard(

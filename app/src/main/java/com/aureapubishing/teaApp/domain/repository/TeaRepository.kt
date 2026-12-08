@@ -15,4 +15,12 @@ interface TeaRepository {
     )
 
     suspend fun refreshTeaDetail(id: Int)
+
+    suspend fun searchTeas(
+        search: String? = null,
+        benefits: List<String> = emptyList(),
+        notes: List<String> = emptyList(),
+        types: List<String> = emptyList(),
+        sort: String = "asc"
+    ): List<Tea>
 }

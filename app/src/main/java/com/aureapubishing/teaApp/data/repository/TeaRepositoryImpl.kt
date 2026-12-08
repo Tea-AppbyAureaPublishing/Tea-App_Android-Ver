@@ -87,6 +87,15 @@ class TeaRepositoryImpl @Inject constructor(
                 teas.map { it.toTeaEntity() }
             )
 
+            // Preparaciones incluidas en el catálogo
+            preparationDao.upsertAll(
+                teas.flatMap { tea ->
+                    tea.preparations.map { preparation ->
+                        preparation.toEntity(tea.id)
+                    }
+                }
+            )
+
             // Relaciones
             teas.forEach { tea ->
                 teaBenefitDao.deleteByTeaId(tea.id)
@@ -188,5 +197,29 @@ class TeaRepositoryImpl @Inject constructor(
                 detail.stores.map { it.toEntity(id) }
             )
         }
+    }
+
+    override suspend fun searchTeas(
+        search: String?,
+        benefits: List<String>,
+        notes: List<String>,
+        types: List<String>,
+        sort: String
+    ): List<Tea> {
+
+        val response = api.getTeas(
+            page = 1,
+            limit = 50,
+            search = search?.takeIf { it.isNotBlank() },
+            benefits = benefits.takeIf { it.isNotEmpty() }
+                ?.joinToString(","),
+            notes = notes.takeIf { it.isNotEmpty() }
+                ?.joinToString(","),
+            types = types.takeIf { it.isNotEmpty() }
+                ?.joinToString(","),
+            sort = sort
+        )
+
+        return response.data.map { it.toDomain() }
     }
 }
