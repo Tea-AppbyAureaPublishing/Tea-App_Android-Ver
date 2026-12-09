@@ -1,4 +1,3 @@
-
 package com.aureapubishing.teaApp.ui.screens.login
 
 import androidx.compose.foundation.Image
@@ -9,11 +8,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -22,20 +23,29 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.aureapubishing.teaApp.R
 import com.aureapubishing.teaApp.ui.components.AppBackground
+import com.aureapubishing.teaApp.ui.viewmodel.AuthUiState
 
-// Pantalla principal de registro
 @Composable
 fun RegisterScreen(
     onBack: () -> Unit,
-    onLogin: () -> Unit
+    onLogin: () -> Unit,
+    onRegistered: () -> Unit,
+    authUiState: AuthUiState,
+    onRegister: (String, String, String) -> Unit,
+    onClearError: () -> Unit
 ) {
-    var name by remember { mutableStateOf("") }
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var confirmPassword by remember { mutableStateOf("") }
+    var name by rememberSaveable { mutableStateOf("") }
+    var email by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }
+    var confirmPassword by rememberSaveable { mutableStateOf("") }
+    var validationError by remember { mutableStateOf<String?>(null) }
 
-    var error by remember { mutableStateOf<String?>(null) }
-    var message by remember { mutableStateOf<String?>(null) }
+    // El registro correcto también devuelve un token
+    LaunchedEffect(authUiState.isAuthenticated) {
+        if (authUiState.isAuthenticated) {
+            onRegistered()
+        }
+    }
 
     AppBackground {
         Column(
@@ -45,7 +55,6 @@ fun RegisterScreen(
                 .padding(top = 30.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-
             Text(
                 text = "Bienvenido a Tea-App",
                 style = MaterialTheme.typography.headlineMedium,
@@ -62,62 +71,61 @@ fun RegisterScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                RegisterForm(
-                    email = email,
-                    password = password,
-                    confirmPassword = confirmPassword,
-                    error = error,
-                    message = message,
-                    onEmailChange = {
-                        email = it
-                        error = null
-                        message = null
-                    },
-                    onPasswordChange = {
-                        password = it
-                        error = null
-                        message = null
-                    },
-                    onConfirmPasswordChange = {
-                        confirmPassword = it
-                        error = null
-                        message = null
-                    },
-                    onRegister = {
-                        error = validateRegister(
-                            name,
-                            email,
-                            password,
-                            confirmPassword
-                        )
+            RegisterForm(
+                name = name,
+                email = email,
+                password = password,
+                confirmPassword = confirmPassword,
+                error = validationError ?: authUiState.error,
+                isLoading = authUiState.isLoading,
+                onNameChange = {
+                    name = it
+                    validationError = null
+                    onClearError()
+                },
+                onEmailChange = {
+                    email = it
+                    validationError = null
+                    onClearError()
+                },
+                onPasswordChange = {
+                    password = it
+                    validationError = null
+                    onClearError()
+                },
+                onConfirmPasswordChange = {
+                    confirmPassword = it
+                    validationError = null
+                    onClearError()
+                },
+                onRegister = {
+                    validationError = validateRegister(
+                        name,
+                        email,
+                        password,
+                        confirmPassword
+                    )
 
-                        if (error == null) {
-                            // FUTURA CONEXIÓN CON LA BBDD
-                            onLogin()
-                        }
-                    },
-                    onLogin = onLogin,
-                    onBack = onBack
-                )
-            }
+                    if (validationError == null) {
+                        onRegister(name.trim(), email.trim(), password)
+                    }
+                },
+                onLogin = onLogin,
+                onBack = onBack
+            )
         }
     }
 }
 
-// Formulario completo de registro
 @Composable
 private fun RegisterForm(
+    name: String,
     email: String,
     password: String,
     confirmPassword: String,
     error: String?,
-    message: String?,
+    isLoading: Boolean,
+    onNameChange: (String) -> Unit,
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onConfirmPasswordChange: (String) -> Unit,
@@ -128,11 +136,11 @@ private fun RegisterForm(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .padding(horizontal = 20.dp)
             .clip(RoundedCornerShape(25.dp))
             .background(MaterialTheme.colorScheme.surface)
             .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = "Crear cuenta",
@@ -142,76 +150,98 @@ private fun RegisterForm(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        EmailField(email, onEmailChange)
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        PasswordField(
-            password = password,
-            label = "Contraseña",
-            onPasswordChange = onPasswordChange
+        OutlinedTextField(
+            value = name,
+            onValueChange = onNameChange,
+            label = { Text("Nombre *") },
+            placeholder = { Text("Introduce tu nombre") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            enabled = !isLoading
         )
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        PasswordField(
-            password = confirmPassword,
-            label = "Confirmar contraseña",
-            onPasswordChange = onConfirmPasswordChange
+        OutlinedTextField(
+            value = email,
+            onValueChange = onEmailChange,
+            label = { Text("Correo electrónico *") },
+            placeholder = { Text("Introduce tu correo") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            enabled = !isLoading
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        OutlinedTextField(
+            value = password,
+            onValueChange = onPasswordChange,
+            label = { Text("Contraseña *") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+            enabled = !isLoading
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        OutlinedTextField(
+            value = confirmPassword,
+            onValueChange = onConfirmPasswordChange,
+            label = { Text("Confirmar contraseña *") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+            enabled = !isLoading
         )
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        FormMessages(
-            error = error,
-            message = message
-        )
+        error?.let {
+            Text(
+                text = it,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+        }
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Button(
+            onClick = onRegister,
+            enabled = !isLoading,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(55.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            )
+        ) {
+            if (isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(22.dp),
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    strokeWidth = 2.dp
+                )
+            } else {
+                Text("Crear cuenta")
+            }
+        }
 
-        RegisterButton(onClick = onRegister)
-
-        RegisterNavigationButtons(
-            onLogin = onLogin,
-            onBack = onBack
-        )
+        TextButton(
+            onClick = onLogin,
+            enabled = !isLoading,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                text = "¿Ya tienes cuenta? Inicia sesión",
+                color = MaterialTheme.colorScheme.secondary
+            )
+        }
     }
 }
 
-// Campo para introducir el correo
-@Composable
-private fun EmailField(
-    email: String,
-    onEmailChange: (String) -> Unit
-) {
-    OutlinedTextField(
-        value = email,
-        onValueChange = onEmailChange,
-        label = { Text("Correo electrónico") },
-        placeholder = { Text("Introduce tu correo") },
-        modifier = Modifier.fillMaxWidth(),
-        singleLine = true
-    )
-}
-
-// Campo para introducir una contraseña
-@Composable
-private fun PasswordField(
-    password: String,
-    label: String,
-    onPasswordChange: (String) -> Unit
-) {
-    OutlinedTextField(
-        value = password,
-        onValueChange = onPasswordChange,
-        label = { Text(label) },
-        modifier = Modifier.fillMaxWidth(),
-        singleLine = true,
-        visualTransformation = PasswordVisualTransformation()
-    )
-}
-
-// Comprueba que los datos del registro sean correctos
 private fun validateRegister(
     name: String,
     email: String,
@@ -219,11 +249,16 @@ private fun validateRegister(
     confirmPassword: String
 ): String? {
     if (
+        name.isBlank() ||
         email.isBlank() ||
         password.isBlank() ||
         confirmPassword.isBlank()
     ) {
         return "Completa todos los campos"
+    }
+
+    if (name.trim().length < 2) {
+        return "El nombre debe tener al menos 2 caracteres"
     }
 
     if (!android.util.Patterns.EMAIL_ADDRESS
@@ -233,66 +268,13 @@ private fun validateRegister(
         return "Introduce un correo electrónico válido"
     }
 
+    if (password.length < 8) {
+        return "La contraseña debe tener al menos 8 caracteres"
+    }
+
     if (password != confirmPassword) {
         return "Las contraseñas no coinciden"
     }
 
     return null
-}
-
-// Muestra los mensajes de error o información
-@Composable
-private fun FormMessages(
-    error: String?,
-    message: String?
-) {
-    error?.let {
-        Text(
-            text = it,
-            color = MaterialTheme.colorScheme.error
-        )
-    }
-
-    message?.let {
-        Text(
-            text = it,
-            color = MaterialTheme.colorScheme.secondary
-        )
-    }
-}
-
-// Botón para crear la cuenta
-@Composable
-private fun RegisterButton(
-    onClick: () -> Unit
-) {
-    Button(
-        onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(55.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary
-        )
-    ) {
-        Text("Crear cuenta")
-    }
-}
-
-// Botones para navegar entre registro e inicio de sesión
-@Composable
-private fun RegisterNavigationButtons(
-    onLogin: () -> Unit,
-    onBack: () -> Unit
-) {
-    TextButton(
-        onClick = onLogin,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Text(
-            text = "¿Ya tienes cuenta? Inicia sesión",
-            color = MaterialTheme.colorScheme.secondary
-        )
-    }
 }

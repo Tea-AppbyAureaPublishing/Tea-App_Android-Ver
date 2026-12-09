@@ -1,12 +1,16 @@
 package com.aureapubishing.teaApp.data.di
 
+import com.aureapubishing.teaApp.data.remote.api.AuthApiService
 import com.aureapubishing.teaApp.data.remote.api.CatalogApiService
+import com.aureapubishing.teaApp.data.remote.network.AuthInterceptor
 import com.aureapubishing.teaApp.data.remote.network.RetrofitClient
 import com.aureapubishing.teaApp.data.remote.api.InfusionApiService
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import okhttp3.OkHttpClient
+import retrofit2.Retrofit
 import javax.inject.Singleton
 
 @Module
@@ -15,8 +19,36 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideCatalogApiService(): CatalogApiService {
-        return RetrofitClient.catalogApi
+    fun provideOkHttpClient(
+        authInterceptor: AuthInterceptor
+    ): OkHttpClient {
+        return RetrofitClient.createOkHttpClient(
+            authInterceptor
+        )
+    }
+
+    @Provides
+    @Singleton
+    fun provideRetrofit(
+        client: OkHttpClient
+    ): Retrofit {
+        return RetrofitClient.createRetrofit(client)
+    }
+
+    @Provides
+    @Singleton
+    fun provideCatalogApiService(
+        retrofit: Retrofit
+    ): CatalogApiService {
+        return retrofit.create(CatalogApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideAuthApiService(
+        retrofit: Retrofit
+    ): AuthApiService {
+        return retrofit.create(AuthApiService::class.java)
     }
 
     @Provides
