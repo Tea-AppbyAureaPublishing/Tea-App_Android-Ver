@@ -16,14 +16,15 @@ data class PaginationApi(
     val totalPages: Int
 )
 
+// GET /api/infusions -> cada elemento de "data".
 @Serializable
 data class InfusionApi(
     val id: Int,
     val name: String,
+    val description: String? = null,
     val botanicalName: String? = null,
-    val plantPart: String? = null,
     val plantParts: List<String> = emptyList(),
-    val category: String? = null,
+    val safetyNotes: String? = null,
     val benefits: List<TagApi> = emptyList(),
     val tastingNotes: List<TagApi> = emptyList(),
     val preparations: List<PreparationApi> = emptyList()
