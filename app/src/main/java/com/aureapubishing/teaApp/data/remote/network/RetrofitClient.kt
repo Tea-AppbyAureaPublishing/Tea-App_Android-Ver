@@ -37,4 +37,7 @@ object RetrofitClient {
 
     val catalogApi: CatalogApiService =
         retrofit.create(CatalogApiService::class.java)
+
+    val infusionApi: InfusionApiService =
+        retrofit.create(InfusionApiService::class.java)
 }

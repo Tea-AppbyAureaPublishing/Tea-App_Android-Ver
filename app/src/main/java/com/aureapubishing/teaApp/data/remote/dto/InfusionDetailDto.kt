@@ -3,27 +3,13 @@ package com.aureapubishing.teaApp.data.remote.dto
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class InfusionDetailResponse(
-    val data: InfusionDetailApi
-)
-
-@Serializable
-data class InfusionDetailApi(
-    val id: Int,
-    val name: String,
-    val botanicalName: String? = null,
-    val plantPart: String? = null,
-    val plantParts: List<String> = emptyList(),
-    val category: String? = null,
-    val description: String? = null,
-    val safetyNotes: String? = null,
-    val benefits: List<TagApi> = emptyList(),
-    val tastingNotes: List<TagApi> = emptyList(),
-    val preparations: List<PreparationApi> = emptyList()
-)
-
-@Serializable
 data class PreparationApi(
+    val id: Int,
     val name: String? = null,
-    val description: String? = null
+    val method: String? = null,
+    val temperature: String? = null,
+    val time: String? = null,
+    val quantity: String? = null,
+    val instructions: String? = null,
+    val isPrimary: Boolean = false
 )

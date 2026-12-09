@@ -17,4 +17,10 @@ abstract class RepositoryModule {
     abstract fun bindCatalogRepository(
         implementation: CatalogRepositoryImpl
     ): CatalogRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindInfusionsRepository(
+        implementation: InfusionRepositoryImpl
+    ): InfusionRepository
 }

@@ -25,7 +25,8 @@ data class InfusionApi(
     val plantParts: List<String> = emptyList(),
     val category: String? = null,
     val benefits: List<TagApi> = emptyList(),
-    val tastingNotes: List<TagApi> = emptyList()
+    val tastingNotes: List<TagApi> = emptyList(),
+    val preparations: List<PreparationApi> = emptyList()
 )
 
 @Serializable
