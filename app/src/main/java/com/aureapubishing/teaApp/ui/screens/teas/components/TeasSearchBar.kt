@@ -74,7 +74,7 @@ fun TeasSearchBar(
                 contentDescription = "Buscar",
                 modifier = Modifier.size(23.dp),
                 colorFilter = ColorFilter.tint(
-                    MaterialTheme.colorScheme.tertiary
+                    MaterialTheme.colorScheme.onPrimary
                 )
             )
         }

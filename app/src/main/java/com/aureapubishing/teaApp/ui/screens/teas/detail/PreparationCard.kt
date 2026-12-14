@@ -1,16 +1,10 @@
 package com.aureapubishing.teaApp.ui.screens.teas.detail
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -25,114 +19,73 @@ fun PreparationCard(
 ) {
     val colors = MaterialTheme.colorScheme
 
-    Card(
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = colors.surface
-        ),
-        border = BorderStroke(
-            width = 1.dp,
-            color = colors.outline.copy(alpha = 0.4f)
-        ),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 1.dp
-        )
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+        preparation.method
+            ?.takeIf { it.isNotBlank() }
+            ?.let {
                 Text(
-                    text = preparation.name,
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = colors.primary
+                    text = it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSecondary
                 )
-
-                if (preparation.isPrimary) {
-                    Surface(
-                        shape = RoundedCornerShape(50.dp),
-                        color = colors.tertiary
-                    ) {
-                        Text(
-                            text = "Principal",
-                            modifier = Modifier.padding(
-                                horizontal = 10.dp,
-                                vertical = 5.dp
-                            ),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = colors.onTertiary
-                        )
-                    }
-                }
             }
 
-            preparation.method?.let {
-                PreparationDataRow("Método", it)
-            }
+        PreparationDataRow(
+            label = "Temperatura",
+            value = preparation.temperature
+        )
 
-            PreparationDataRow(
-                label = "Temperatura",
-                value = preparation.temperature
-            )
+        PreparationDataRow(
+            label = "Tiempo",
+            value = preparation.time
+        )
 
-            PreparationDataRow(
-                label = "Tiempo",
-                value = preparation.time
-            )
+        PreparationDataRow(
+            label = "Cantidad",
+            value = preparation.quantity
+        )
 
-            PreparationDataRow(
-                label = "Cantidad",
-                value = preparation.quantity
-            )
-
-            preparation.instructions
-                ?.takeIf { it.isNotBlank() }
-                ?.let {
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Text(
-                            text = "Instrucciones",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = colors.primary
-                        )
-
-                        Text(
-                            text = it,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.onSurface
-                        )
-                    }
-                }
-
-            if (preparation.tools.isNotEmpty()) {
+        preparation.instructions
+            ?.takeIf { it.isNotBlank() }
+            ?.let {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
-                        text = "Utensilios",
+                        text = "Instrucciones",
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
-                        color = colors.primary
+                        color = colors.onSecondary
                     )
 
-                    preparation.tools.forEach { tool ->
-                        Text(
-                            text = "• ${tool.name}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.onSurface
-                        )
-                    }
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSecondary
+                    )
+                }
+            }
+
+        if (preparation.tools.isNotEmpty()) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = "Utensilios",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.onSecondary
+                )
+
+                preparation.tools.forEach { tool ->
+                    Text(
+                        text = "• ${tool.name}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSecondary
+                    )
                 }
             }
         }
@@ -151,17 +104,17 @@ private fun PreparationDataRow(
     ) {
         Text(
             text = "$label:",
-            modifier = Modifier.weight(0.9f),
             fontWeight = FontWeight.Bold,
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.primary
+            color = MaterialTheme.colorScheme.onSecondary,
+            softWrap = false
         )
 
         Text(
             text = value,
-            modifier = Modifier.weight(1.5f),
+            modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onSecondary
         )
     }
 }

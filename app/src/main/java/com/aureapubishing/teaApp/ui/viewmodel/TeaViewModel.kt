@@ -62,6 +62,7 @@ class TeaViewModel @Inject constructor(
     // Ordenación
     private val _sort = MutableStateFlow("asc")
     val sort: StateFlow<String> = _sort.asStateFlow()
+    private var isSortActive = false
 
     // Carga y errores
     private val _isLoading = MutableStateFlow(false)
@@ -137,6 +138,8 @@ class TeaViewModel @Inject constructor(
         _sort.value =
             if (_sort.value == "asc") "desc" else "asc"
 
+        isSortActive = true
+
         executeSearch()
     }
 
@@ -149,6 +152,9 @@ class TeaViewModel @Inject constructor(
         _selectedBenefits.value = emptySet()
         _selectedNotes.value = emptySet()
         _sort.value = "asc"
+
+        isSortActive = false
+
         _searchResults.value = null
         _error.value = null
     }
@@ -168,7 +174,7 @@ class TeaViewModel @Inject constructor(
                     types.isNotEmpty() ||
                     benefits.isNotEmpty() ||
                     notes.isNotEmpty() ||
-                    sortValue != "asc"
+                    isSortActive
 
         if (!hasFilters) {
             _searchResults.value = null

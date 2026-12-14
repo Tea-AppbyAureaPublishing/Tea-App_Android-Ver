@@ -123,7 +123,7 @@ fun TeaDetailContent(tea: Tea) {
                             style = MaterialTheme.typography.headlineSmall,
                             fontFamily = FontFamily.Serif,
                             fontWeight = FontWeight.Bold,
-                            color = colors.tertiary
+                            color = colors.onSecondary
                         )
 
                         tea.preparations.forEach { preparation ->
