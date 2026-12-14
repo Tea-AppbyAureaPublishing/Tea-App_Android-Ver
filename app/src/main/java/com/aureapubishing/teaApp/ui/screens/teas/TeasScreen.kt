@@ -27,16 +27,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.aureapubishing.teaApp.R
-import com.aureapubishing.teaApp.ui.screens.teas.components.TeaCard
-import com.aureapubishing.teaApp.ui.screens.teas.components.TeasFilterBar
-import com.aureapubishing.teaApp.ui.screens.teas.components.TeasSearchBar
+import com.aureapubishing.teaApp.ui.screens.teas.components.*
 import com.aureapubishing.teaApp.ui.viewmodel.TeaViewModel
-import com.aureapubishing.teaApp.ui.screens.teas.components.TeaFilterOption
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 
 @Composable
 fun TeasScreen(
     onNext: () -> Unit,
     onTeaClick: (Int) -> Unit,
+    onAddPersonalTea: () -> Unit,
     viewModel: TeaViewModel = hiltViewModel()
 ) {
     val teas by viewModel.teas.collectAsState()
@@ -49,6 +52,19 @@ fun TeasScreen(
 
     val searchResults by viewModel.searchResults.collectAsState()
     val displayedTeas = searchResults ?: teas
+
+    val listState = rememberLazyListState()
+
+    var shouldScrollToTop by remember {
+        mutableStateOf(false)
+    }
+
+    LaunchedEffect(displayedTeas) {
+        if (shouldScrollToTop) {
+            listState.animateScrollToItem(0)
+            shouldScrollToTop = false
+        }
+    }
 
     val typeOptions = teas
         .map { TeaFilterOption(it.type.name, it.type.name) }
@@ -102,9 +118,18 @@ fun TeasScreen(
                 onTypesChange = viewModel::setSelectedTypes,
                 onBenefitsChange = viewModel::setSelectedBenefits,
                 onNotesChange = viewModel::setSelectedNotes,
-                onApplyFilters = viewModel::applyFilters,
-                onClearFilters = viewModel::clearFilters,
-                onSortClick = viewModel::toggleSort
+                onApplyFilters = {
+                    shouldScrollToTop = true
+                    viewModel.applyFilters()
+                },
+                onClearFilters = {
+                    shouldScrollToTop = true
+                    viewModel.clearFilters()
+                },
+                onSortClick = {
+                    shouldScrollToTop = true
+                    viewModel.toggleSort()
+                }
             )
 
             when {
@@ -168,6 +193,7 @@ fun TeasScreen(
 
                 else -> {
                     LazyColumn(
+                        state = listState,
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f),
@@ -210,7 +236,7 @@ fun TeasScreen(
         }
 
         Button(
-            onClick = { },
+            onClick = onAddPersonalTea,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(22.dp)

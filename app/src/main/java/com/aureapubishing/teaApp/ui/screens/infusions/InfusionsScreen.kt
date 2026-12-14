@@ -44,6 +44,7 @@ import com.aureapubishing.teaApp.ui.viewmodel.InfusionsViewModel
 @Composable
 fun InfusionsScreen(
     onNext: () -> Unit,
+    onAddPersonalTea: () -> Unit,
     viewModel: InfusionsViewModel = hiltViewModel()
 ) {
     val infusions by viewModel.infusions.collectAsState()
@@ -66,7 +67,6 @@ fun InfusionsScreen(
                 bottom = 100.dp
             )
         ) {
-            // Título
             item {
                 Text(
                     text = "Infusiones",
@@ -75,7 +75,6 @@ fun InfusionsScreen(
                 )
             }
 
-            // Barra de búsqueda
             item {
                 InfusiosSearchBar(
                     query = query,
@@ -83,12 +82,10 @@ fun InfusionsScreen(
                 )
             }
 
-            // Barra de filtros
             item {
                 InfusionsFilterBar(activeFilters = activeFilters)
             }
 
-            // Cargando
             if (isLoading) {
                 item {
                     CircularProgressIndicator(
@@ -97,7 +94,6 @@ fun InfusionsScreen(
                 }
             }
 
-            // Mensaje de error + reintentar
             if (errorMessage != null) {
                 item {
                     Column(
@@ -120,7 +116,6 @@ fun InfusionsScreen(
                 }
             }
 
-            // Sin resultados
             if (!isLoading && errorMessage == null && infusions.isEmpty()) {
                 item {
                     Text(
@@ -131,7 +126,6 @@ fun InfusionsScreen(
                 }
             }
 
-            // Tarjetas de infusiones
             items(
                 items = infusions,
                 key = { infusion -> infusion.id }
@@ -141,7 +135,7 @@ fun InfusionsScreen(
         }
 
         Button(
-            onClick = { },
+            onClick = onAddPersonalTea,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(24.dp)

@@ -13,6 +13,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.aureapubishing.teaApp.ui.layout.AppLayout
 import com.aureapubishing.teaApp.ui.viewmodel.AuthViewModel
 import com.aureapubishing.teaApp.ui.viewmodel.HomeViewModel
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 
 @Composable
 fun MainScreen(
@@ -20,6 +22,10 @@ fun MainScreen(
     authViewModel: AuthViewModel = hiltViewModel()
 ) {
     val navController = rememberNavController()
+
+    val personalTeaOrigin = remember {
+        mutableStateOf<String?>(null)
+    }
 
     val currentRoute = navController
         .currentBackStackEntryAsState()
@@ -56,8 +62,19 @@ fun MainScreen(
             if (!isAccessScreen) {
                 TeaBottomBar(
                     currentRoute = currentRoute,
-                    onTabClick = {
-                        navController.navigateToTab(it)
+                    onTabClick = { route ->
+                        if (personalTeaOrigin.value == route &&
+                            currentRoute == Screen.CreatePersonalTea.route
+                        ) {
+                            navController.popBackStack(
+                                route = route,
+                                inclusive = false
+                            )
+
+                            personalTeaOrigin.value = null
+                        } else {
+                            navController.navigateToTab(route)
+                        }
                     }
                 )
             }
@@ -74,6 +91,10 @@ fun MainScreen(
             AppNavHost(
                 navController = navController,
                 onOpenProfile = openProfile,
+
+                onPersonalTeaOpened = { origin ->
+                    personalTeaOrigin.value = origin
+                },
 
                 // Autenticación.
                 onLogin = { email, password ->
@@ -107,6 +128,8 @@ fun MainScreen(
                 onTastingNotesApplied = homeViewModel::saveSelectedTastingNotes,
 
                 modifier = Modifier.weight(1f)
+
+
             )
         }
     }

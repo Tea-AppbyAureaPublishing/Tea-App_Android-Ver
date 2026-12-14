@@ -3,6 +3,7 @@ package com.aureapubishing.teaApp.data.di
 import com.aureapubishing.teaApp.data.remote.api.AuthApiService
 import com.aureapubishing.teaApp.data.remote.api.CatalogApiService
 import com.aureapubishing.teaApp.data.remote.api.InfusionApiService
+import com.aureapubishing.teaApp.data.remote.api.PersonalTeaApiService
 import com.aureapubishing.teaApp.data.remote.network.AuthInterceptor
 import com.aureapubishing.teaApp.data.remote.network.RetrofitClient
 import dagger.Module
@@ -41,6 +42,14 @@ object NetworkModule {
         retrofit: Retrofit
     ): CatalogApiService {
         return retrofit.create(CatalogApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun providePersonalTeaApiService(
+        retrofit: Retrofit
+    ): PersonalTeaApiService {
+        return retrofit.create(PersonalTeaApiService::class.java)
     }
 
     @Provides

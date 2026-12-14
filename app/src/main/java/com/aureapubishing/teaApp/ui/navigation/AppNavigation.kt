@@ -22,6 +22,8 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import com.aureapubishing.teaApp.R
 import com.aureapubishing.teaApp.ui.screens.home.HomeScreen
 import com.aureapubishing.teaApp.ui.screens.infusions.InfusionsScreen
@@ -29,13 +31,12 @@ import com.aureapubishing.teaApp.ui.screens.login.LoginScreen
 import com.aureapubishing.teaApp.ui.screens.login.RegisterScreen
 import com.aureapubishing.teaApp.ui.screens.profile.EditProfileScreen
 import com.aureapubishing.teaApp.ui.screens.profile.ProfileScreen
+import com.aureapubishing.teaApp.ui.screens.personaltea.CreatePersonalTeaScreen
 import com.aureapubishing.teaApp.ui.screens.teas.TeasScreen
-import androidx.navigation.NavType
-import androidx.navigation.navArgument
 import com.aureapubishing.teaApp.ui.screens.teas.detail.TeaDetailScreen
 import com.aureapubishing.teaApp.ui.viewmodel.AuthUiState
 
-//Mapa de rutas
+// Mapa de rutas
 sealed class Screen(
     val route: String,
     val label: String,
@@ -48,27 +49,32 @@ sealed class Screen(
     data object Infusions : Screen("infusiones", "Infusiones", R.drawable.infusions)
     data object Teas : Screen("tes", "Tés", R.drawable.tea_leafs)
     data object Profile : Screen("perfil", "Perfil", R.drawable.profile)
-    // data object CreateTea : Screen("createTea", "Crear té")
+
     data object EditProfile : Screen("editProfile", "Editar perfil")
+    data object CreatePersonalTea : Screen("crear-te-propio", "Añadir té propio")
 
     data object TeaDetail : Screen("detalle-te", "Detalle del té")
 }
 
-//Páginas en la barra de Navegación
-val bottomBarScreens = listOf(Screen.Infusions, Screen.Home, Screen.Teas)
+// Páginas en la barra de navegación
+val bottomBarScreens = listOf(
+    Screen.Infusions,
+    Screen.Home,
+    Screen.Teas
+)
 
-//Navegación sin ningún tipo de animación
+// Navegación entre pestañas
 fun NavHostController.navigateToTab(route: String) {
     navigate(route) {
-        popUpTo(graph.findStartDestination().id) { saveState = true }
+        popUpTo(graph.findStartDestination().id) {
+            saveState = true
+        }
         launchSingleTop = true
         restoreState = true
     }
 }
 
-//Función que actúa como un contenedor donde cambia el contenido
-// según la ruta inicial y según a donde vayamos
-
+// Contenedor principal de navegación
 @Composable
 fun AppNavHost(
     navController: NavHostController,
@@ -83,6 +89,7 @@ fun AppNavHost(
     selectedTastingNotes: List<String>,
     onBenefitsApplied: (List<String>) -> Unit,
     onTastingNotesApplied: (List<String>) -> Unit,
+    onPersonalTeaOpened: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     NavHost(
@@ -90,6 +97,8 @@ fun AppNavHost(
         startDestination = Screen.Home.route,
         modifier = modifier
     ) {
+
+        // Inicio de sesión
         composable(Screen.Login.route) {
             LoginScreen(
                 onBack = {
@@ -108,6 +117,7 @@ fun AppNavHost(
             )
         }
 
+        // Registro
         composable(Screen.Register.route) {
             RegisterScreen(
                 onBack = {
@@ -124,6 +134,7 @@ fun AppNavHost(
             )
         }
 
+        // Inicio
         composable(Screen.Home.route) {
             HomeScreen(
                 onNext = {
@@ -136,14 +147,20 @@ fun AppNavHost(
             )
         }
 
+        // Catálogo de infusiones
         composable(Screen.Infusions.route) {
             InfusionsScreen(
                 onNext = {
                     navController.navigateToTab(Screen.Teas.route)
+                },
+                onAddPersonalTea = {
+                    onPersonalTeaOpened(Screen.Infusions.route)
+                    navController.navigate(Screen.CreatePersonalTea.route)
                 }
             )
         }
 
+        // Catálogo de tés
         composable(Screen.Teas.route) {
             TeasScreen(
                 onNext = onOpenProfile,
@@ -151,10 +168,27 @@ fun AppNavHost(
                     navController.navigate(
                         "${Screen.TeaDetail.route}/$teaId"
                     )
+                },
+                onAddPersonalTea = {
+                    onPersonalTeaOpened(Screen.Teas.route)
+                    navController.navigate(Screen.CreatePersonalTea.route)
                 }
             )
         }
 
+        // Crear té o infusión propio
+        composable(Screen.CreatePersonalTea.route) {
+            CreatePersonalTeaScreen(
+                onBack = {
+                    navController.popBackStack()
+                },
+                onSaved = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        // Detalle del té
         composable(
             route = "${Screen.TeaDetail.route}/{teaId}",
             arguments = listOf(
@@ -170,6 +204,7 @@ fun AppNavHost(
             )
         }
 
+        // Perfil
         composable(Screen.Profile.route) {
             ProfileScreen(
                 onEditProfileClick = {
@@ -187,6 +222,7 @@ fun AppNavHost(
             )
         }
 
+        // Editar perfil
         composable(Screen.EditProfile.route) {
             EditProfileScreen(
                 onConfirm = {
@@ -197,8 +233,7 @@ fun AppNavHost(
     }
 }
 
-
-//Es una barra personalizada y hecha a mano
+// Barra inferior personalizada
 @Composable
 fun TeaBottomBar(
     currentRoute: String?,
@@ -214,8 +249,6 @@ fun TeaBottomBar(
             .navigationBarsPadding()
             .height(72.dp)
     ) {
-
-        //Esto controla la el movimiento y tamaño de los elementos
         bottomBarScreens.forEach { screen ->
             val selected = currentRoute == screen.route
 
@@ -234,7 +267,10 @@ fun TeaBottomBar(
                             drawCircle(
                                 color = selectorColor,
                                 radius = 50.dp.toPx(),
-                                center = Offset(size.width / 2f, 25.dp.toPx())
+                                center = Offset(
+                                    size.width / 2f,
+                                    25.dp.toPx()
+                                )
                             )
                         }
                     }
@@ -242,7 +278,9 @@ fun TeaBottomBar(
                         indication = null,
                         interactionSource = null,
                         role = Role.Tab,
-                        onClick = { onTabClick(screen.route) }
+                        onClick = {
+                            onTabClick(screen.route)
+                        }
                     ),
                 contentAlignment = Alignment.Center
             ) {
