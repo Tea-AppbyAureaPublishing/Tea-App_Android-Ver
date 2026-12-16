@@ -10,6 +10,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 import com.aureapubishing.teaApp.data.local.dao.*
+import com.aureapubishing.teaApp.data.local.dao.infusion.*
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -25,7 +26,10 @@ object DatabaseModule {
             AppDatabase::class.java,
             "tea_app_database"
         )
-            .addMigrations(AppDatabase.MIGRATION_1_2)
+            .addMigrations(
+                AppDatabase.MIGRATION_1_2,
+                AppDatabase.MIGRATION_2_3
+            )
             .addCallback(AppDatabase.CALLBACK)
             .build()
     }
@@ -83,5 +87,37 @@ object DatabaseModule {
         database: AppDatabase
     ): PreparationToolCrossRefDao {
         return database.preparationToolCrossRefDao()
+    }
+
+    // DAO de infusiones
+    @Provides
+    fun provideInfusionDao(database: AppDatabase): InfusionDao {
+        return database.infusionDao()
+    }
+
+    @Provides
+    fun provideInfusionBenefitDao(database: AppDatabase): InfusionBenefitDao {
+        return database.infusionBenefitDao()
+    }
+
+    @Provides
+    fun provideInfusionTastingNoteDao(
+        database: AppDatabase
+    ): InfusionTastingNoteDao {
+        return database.infusionTastingNoteDao()
+    }
+
+    @Provides
+    fun provideInfusionPreparationDao(
+        database: AppDatabase
+    ): InfusionPreparationDao {
+        return database.infusionPreparationDao()
+    }
+
+    @Provides
+    fun provideInfusionStoreListingDao(
+        database: AppDatabase
+    ): InfusionStoreListingDao {
+        return database.infusionStoreListingDao()
     }
 }

@@ -1,58 +1,49 @@
 package com.aureapubishing.teaApp.data.repository
 
-import com.aureapubishing.teaApp.data.remote.api.InfusionApiService
-import com.aureapubishing.teaApp.data.remote.dto.InfusionApi
-import com.aureapubishing.teaApp.data.remote.dto.TagApi
-import com.aureapubishing.teaApp.domain.model.Benefit
+import com.aureapubishing.teaApp.data.local.dao.infusion.InfusionDao
+import com.aureapubishing.teaApp.data.mapper.toDomain
 import com.aureapubishing.teaApp.domain.model.Infusion
-import com.aureapubishing.teaApp.domain.model.TastingNote
 import com.aureapubishing.teaApp.domain.repository.InfusionRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class InfusionRepositoryImpl @Inject constructor(
-    private val infusionApi: InfusionApiService
+    private val infusionDao: InfusionDao
 ) : InfusionRepository {
 
-    override suspend fun getInfusions(): List<Infusion> {
-        val remote = mutableListOf<InfusionApi>()
-
-        var page = 1
-        var totalPages = 1
-
-        // Se piden todas las páginas del backend.
-        do {
-            val response = infusionApi.getInfusions(page = page, limit = PAGE_SIZE)
-            if (response.data.isEmpty()) break
-
-            remote += response.data
-            totalPages = response.pagination?.totalPages ?: 1
-            page++
-        } while (page <= totalPages)
-
-        return remote
-            .distinctBy { it.id }
-            .map { it.toDomain() }
+    // Observar todas las infusiones guardadas en Room
+    override fun observeInfusion(): Flow<List<Infusion>> {
+        return infusionDao.getAllInfusions().map { infusions ->
+            infusions.map { infusion ->
+                infusion.toDomain()
+            }
+        }
     }
 
-    private fun InfusionApi.toDomain() = Infusion(
-        id = id,
-        name = name,
-        description = description,
-        botanicalName = botanicalName,
-        plantParts = plantParts,
-        safetyNotes = safetyNotes,
-        benefits = benefits.map { it.toBenefit() },
-        tastingNotes = tastingNotes.map { it.toTastingNote() }
-    )
+    // Recuperar una infusión concreta
+    override suspend fun getInfusionById(id: Int): Infusion? {
+        return infusionDao.getInfusionById(id)?.toDomain()
+    }
 
-    private fun TagApi.toBenefit() = Benefit(code = code, label = label)
+    override suspend fun refreshCatalog(page: Int, limit: Int) {
+        // Pendiente de implementar
+    }
 
-    private fun TagApi.toTastingNote() = TastingNote(code = code, label = label)
+    override suspend fun refreshInfusionDetail(id: Int) {
+        // Pendiente de implementar
+    }
 
-    private companion object {
-        // El backend rechaza limit > 50 con un 400.
-        const val PAGE_SIZE = 50
+    override suspend fun searchInfusion(
+        search: String?,
+        benefits: List<String>,
+        notes: List<String>,
+        types: List<String>,
+        sort: String
+    ): List<Infusion> {
+        // Pendiente de implementar
+        return emptyList()
     }
 }

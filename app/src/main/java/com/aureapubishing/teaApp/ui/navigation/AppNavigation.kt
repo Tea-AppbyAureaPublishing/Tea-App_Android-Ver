@@ -54,6 +54,7 @@ sealed class Screen(
     data object CreatePersonalTea : Screen("crear-te-propio", "Añadir té propio")
 
     data object TeaDetail : Screen("detalle-te", "Detalle del té")
+    data object InfusionDetail: Screen("detalle-infusion", "Detalle de la infusion")
 }
 
 // Páginas en la barra de navegación
@@ -156,6 +157,11 @@ fun AppNavHost(
                 onAddPersonalTea = {
                     onPersonalTeaOpened(Screen.Infusions.route)
                     navController.navigate(Screen.CreatePersonalTea.route)
+                },
+                onInfusionClick = { infusionId ->
+                    navController.navigate(
+                        "${Screen.InfusionDetail.route}/$infusionId"
+                    )
                 }
             )
         }

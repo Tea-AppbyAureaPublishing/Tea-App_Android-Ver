@@ -6,11 +6,16 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.aureapubishing.teaApp.data.local.entity.*
 import com.aureapubishing.teaApp.data.local.dao.*
+import com.aureapubishing.teaApp.data.local.dao.infusion.*
+import com.aureapubishing.teaApp.data.local.entity.infusions.*
 
 @Database(
     entities = [
+        // Entidades compartidas
         BenefitEntity::class,
         TastingNoteEntity::class,
+
+        // Entidades de tés
         TeaTypeEntity::class,
         TeaEntity::class,
         TeaBenefitCrossRef::class,
@@ -18,9 +23,16 @@ import com.aureapubishing.teaApp.data.local.dao.*
         PreparationEntity::class,
         PreparationToolEntity::class,
         PreparationToolCrossRef::class,
-        TeaStoreListingEntity::class
+        TeaStoreListingEntity::class,
+
+        // Entidades de infusiones
+        InfusionEntity::class,
+        InfusionsBenefitCrossRef::class,
+        InfusionsTastingNoteCrossRef::class,
+        InfusionPreparationEntity::class,
+        InfusionStoreListingEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -44,6 +56,14 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun preparationToolCrossRefDao(): PreparationToolCrossRefDao
 
     abstract fun teaStoreListingDao(): TeaStoreListingDao
+
+    // DAO de infusiones
+    abstract fun infusionDao(): InfusionDao
+    abstract fun infusionBenefitDao(): InfusionBenefitDao
+    abstract fun infusionTastingNoteDao(): InfusionTastingNoteDao
+    abstract fun infusionPreparationDao(): InfusionPreparationDao
+    abstract fun infusionStoreListingDao(): InfusionStoreListingDao
+
     companion object {
 
         val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -203,6 +223,117 @@ abstract class AppDatabase : RoomDatabase() {
 
                 db.execSQL(
                     "CREATE INDEX IF NOT EXISTS index_tea_store_listings_teaId ON tea_store_listings(teaId)"
+                )
+            }
+        }
+
+        // Migración de la versión 2 a la 3: añadir infusiones
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+
+                // Tabla principal de infusiones
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS infusions (
+                        id INTEGER NOT NULL,
+                        name TEXT NOT NULL,
+                        description TEXT,
+                        botanicalName TEXT,
+                        safetyNotes TEXT,
+                        PRIMARY KEY(id)
+                    )
+                """)
+
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS index_infusions_name ON infusions(name)"
+                )
+
+                // Relación infusión-beneficio
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS infusions_benefits (
+                        infusionId INTEGER NOT NULL,
+                        benefitCode TEXT NOT NULL,
+                        PRIMARY KEY(infusionId, benefitCode),
+                        FOREIGN KEY(infusionId)
+                            REFERENCES infusions(id)
+                            ON UPDATE NO ACTION
+                            ON DELETE CASCADE,
+                        FOREIGN KEY(benefitCode)
+                            REFERENCES benefits(code)
+                            ON UPDATE NO ACTION
+                            ON DELETE CASCADE
+                    )
+                """)
+
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_infusions_benefits_benefitCode ON infusions_benefits(benefitCode)"
+                )
+
+                // Relación infusión-nota de cata
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS infusion_tasting_notes (
+                        infusionId INTEGER NOT NULL,
+                        tastingNoteCode TEXT NOT NULL,
+                        PRIMARY KEY(infusionId, tastingNoteCode),
+                        FOREIGN KEY(infusionId)
+                            REFERENCES infusions(id)
+                            ON UPDATE NO ACTION
+                            ON DELETE CASCADE,
+                        FOREIGN KEY(tastingNoteCode)
+                            REFERENCES tasting_notes(code)
+                            ON UPDATE NO ACTION
+                            ON DELETE CASCADE
+                    )
+                """)
+
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_infusion_tasting_notes_tastingNoteCode ON infusion_tasting_notes(tastingNoteCode)"
+                )
+
+                // Preparaciones de infusiones
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS infusion_preparations (
+                        id INTEGER NOT NULL,
+                        infusionId INTEGER NOT NULL,
+                        name TEXT NOT NULL,
+                        method TEXT,
+                        temperature TEXT NOT NULL,
+                        time TEXT NOT NULL,
+                        quantity TEXT NOT NULL,
+                        instructions TEXT,
+                        isPrimary INTEGER NOT NULL,
+                        PRIMARY KEY(id),
+                        FOREIGN KEY(infusionId)
+                            REFERENCES infusions(id)
+                            ON UPDATE NO ACTION
+                            ON DELETE CASCADE
+                    )
+                """)
+
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_infusion_preparations_infusionId ON infusion_preparations(infusionId)"
+                )
+
+                // Tiendas de infusiones
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS infusion_store_listings (
+                        id INTEGER NOT NULL,
+                        infusionId INTEGER NOT NULL,
+                        name TEXT NOT NULL,
+                        websiteUrl TEXT NOT NULL,
+                        productUrl TEXT NOT NULL,
+                        price TEXT,
+                        currency TEXT,
+                        checkedAt TEXT,
+                        PRIMARY KEY(id),
+                        FOREIGN KEY(infusionId)
+                            REFERENCES infusions(id)
+                            ON UPDATE NO ACTION
+                            ON DELETE CASCADE
+                    )
+                """)
+
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_infusion_store_listings_infusionId ON infusion_store_listings(infusionId)"
                 )
             }
         }

@@ -2,6 +2,8 @@
 package com.aureapubishing.teaApp.data.remote.api
 
 import com.aureapubishing.teaApp.data.remote.dto.BenefitDto
+import com.aureapubishing.teaApp.data.remote.dto.InfusionApi
+import com.aureapubishing.teaApp.data.remote.dto.InfusionDetailApi
 import com.aureapubishing.teaApp.data.remote.dto.TastingNoteDto
 import com.aureapubishing.teaApp.data.remote.dto.TeaDetailDto
 import com.aureapubishing.teaApp.data.remote.dto.TeaListResponseDto
@@ -42,4 +44,17 @@ interface CatalogApiService {
     suspend fun getTeaById(
         @Path("id") id: Int
     ): TeaDetailDto
+
+    @GET("api/infusions")
+    suspend fun getInfusions(
+        @Query("page") page: Int = 1,
+        @Query("limit") limit: Int = 20,
+        @Query("search") search: String? = null,
+        @Query("benefits") benefits: String? = null,
+        @Query("notes") notes: String? = null,
+        @Query("sort") sort: String = "asc"
+    ): CatalogResponse<InfusionApi>
+
+    @GET("api/infusions/{id}")
+    suspend fun getInfusionById(@Path("id") id: Int): InfusionDetailApi
 }
