@@ -2,135 +2,236 @@
 package com.aureapubishing.teaApp.ui.screens.infusions
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.aureapubishing.teaApp.R
 import com.aureapubishing.teaApp.domain.model.Infusion
+import com.aureapubishing.teaApp.ui.screens.infusions.components.InfusionCard
+import com.aureapubishing.teaApp.ui.screens.teas.components.TeaFilterOption
+import com.aureapubishing.teaApp.ui.screens.teas.components.TeasFilterBar
+import com.aureapubishing.teaApp.ui.screens.teas.components.TeasSearchBar
 import com.aureapubishing.teaApp.ui.viewmodel.InfusionsViewModel
 
 @Composable
 fun InfusionsScreen(
     onNext: () -> Unit,
+    onInfusionClick: (Int) -> Unit,
     onAddPersonalTea: () -> Unit,
     viewModel: InfusionsViewModel = hiltViewModel()
 ) {
-    val infusions by viewModel.infusions.collectAsState()
-    val query by viewModel.query.collectAsState()
+    val infusion by viewModel.infusions.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
-    val errorMessage by viewModel.error.collectAsState()
-    val activeFilters by viewModel.activeFilterCount.collectAsState()
+    val error by viewModel.error.collectAsState()
+    val searchQuery by viewModel.searchQuery.collectAsState()
+    val selectedTypes by viewModel.selectedTypes.collectAsState()
+    val selectedBenefits by viewModel.selectedBenefits.collectAsState()
+    val selectedNotes by viewModel.selectedNotes.collectAsState()
+
+    val searchResults by viewModel.searchResults.collectAsState()
+    val displayedInfusions = searchResults ?: infusion
+
+    val listState = rememberLazyListState()
+
+    var shouldScrollToTop by remember {
+        mutableStateOf(false)
+    }
+
+    LaunchedEffect(displayedInfusions) {
+        if (shouldScrollToTop) {
+            listState.animateScrollToItem(0)
+            shouldScrollToTop = false
+        }
+    }
+
+    val typeOptions = infusion
+        .map { TeaFilterOption(it.description, it.description) }
+        .distinctBy { it.value }
+        .sortedBy { it.label }
+
+    val benefitOptions = infusion
+        .flatMap { it.benefits }
+        .distinctBy { it.code }
+        .map { TeaFilterOption(it.code, it.label) }
+        .sortedBy { it.label }
+
+    val noteOptions = infusion
+        .flatMap { it.tastingNotes }
+        .distinctBy { it.code }
+        .map { TeaFilterOption(it.code, it.label) }
+        .sortedBy { it.label }
 
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
-        LazyColumn(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 32.dp),
+                .padding(
+                    horizontal = 22.dp,
+                    vertical = 20.dp
+                ),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(18.dp),
-            contentPadding = PaddingValues(
-                top = 24.dp,
-                bottom = 100.dp
-            )
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            item {
-                Text(
-                    text = "Infusiones",
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = MaterialTheme.colorScheme.tertiary
-                )
-            }
+            Text(
+                text = "Listado de tés",
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.tertiary,
+                textAlign = TextAlign.Center
+            )
 
-            item {
-                InfusiosSearchBar(
-                    query = query,
-                    onQueryChange = viewModel::onQueryChange
-                )
-            }
+            TeasSearchBar(
+                query = searchQuery,
+                onQueryChange = viewModel::setSearchQuery
+            )
 
-            item {
-                InfusionsFilterBar(activeFilters = activeFilters)
-            }
-
-            if (isLoading) {
-                item {
-                    CircularProgressIndicator(
-                        color = MaterialTheme.colorScheme.primary
-                    )
+            TeasFilterBar(
+                typeOptions = typeOptions,
+                benefitOptions = benefitOptions,
+                noteOptions = noteOptions,
+                selectedTypes = selectedTypes,
+                selectedBenefits = selectedBenefits,
+                selectedNotes = selectedNotes,
+                onTypesChange = viewModel::setSelectedTypes,
+                onBenefitsChange = viewModel::setSelectedBenefits,
+                onNotesChange = viewModel::setSelectedNotes,
+                onApplyFilters = {
+                    shouldScrollToTop = true
+                    viewModel.applyFilters()
+                },
+                onClearFilters = {
+                    shouldScrollToTop = true
+                    viewModel.clearFilters()
+                },
+                onSortClick = {
+                    shouldScrollToTop = true
+                    viewModel.toggleSort()
                 }
-            }
+            )
 
-            if (errorMessage != null) {
-                item {
+            when {
+                error != null && infusion.isEmpty() -> {
                     Column(
-                        horizontalAlignment = Alignment.CenterHorizontally
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
                     ) {
                         Text(
-                            text = errorMessage!!,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.error
+                            text = "No se ha podido cargar el catálogo.",
+                            color = MaterialTheme.colorScheme.error,
+                            textAlign = TextAlign.Center
                         )
 
-                        TextButton(onClick = viewModel::loadInfusions) {
-                            Text(
-                                text = "Reintentar",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.primary
-                            )
+                        Text(
+                            text = error ?: "",
+                            style = MaterialTheme.typography.bodySmall,
+                            textAlign = TextAlign.Center
+                        )
+
+                        Button(
+                            onClick = viewModel::refreshCatalog
+                        ) {
+                            Text("Reintentar")
+                        }
+                    }
+                }
+
+                isLoading && infusion.isEmpty() -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "Cargando tés...",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+
+                infusion.isEmpty() -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "Todavía no hay tés disponibles.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+
+                else -> {
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        contentPadding = PaddingValues(
+                            top = 2.dp,
+                            bottom = 88.dp
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        items(
+                            items = displayedInfusions,
+                            key = { infusion -> infusion.id }
+                        ) { infusion ->
+
                         }
                     }
                 }
             }
 
-            if (!isLoading && errorMessage == null && infusions.isEmpty()) {
-                item {
-                    Text(
-                        text = "No hay infusiones que coincidan con tu búsqueda.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.outline
-                    )
-                }
+            if (isLoading && infusion.isNotEmpty()) {
+                Text(
+                    text = "Actualizando catálogo...",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
             }
 
-            items(
-                items = infusions,
-                key = { infusion -> infusion.id }
-            ) { infusion ->
-                InfusionsCard(infusion = infusion)
+            if (error != null && infusion.isNotEmpty()) {
+                Text(
+                    text = "No se pudo actualizar: $error",
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall
+                )
             }
         }
 
@@ -138,12 +239,12 @@ fun InfusionsScreen(
             onClick = onAddPersonalTea,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(24.dp)
-                .size(56.dp),
+                .padding(22.dp)
+                .size(58.dp),
             shape = CircleShape,
             colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
+                containerColor = MaterialTheme.colorScheme.tertiary,
+                contentColor = MaterialTheme.colorScheme.onTertiary
             ),
             contentPadding = PaddingValues(0.dp)
         ) {
@@ -152,204 +253,9 @@ fun InfusionsScreen(
                 contentDescription = "Añadir té",
                 modifier = Modifier.size(30.dp),
                 colorFilter = ColorFilter.tint(
-                    MaterialTheme.colorScheme.onPrimary
+                    MaterialTheme.colorScheme.onTertiary
                 )
             )
-        }
-    }
-}
-
-@Composable
-private fun InfusiosSearchBar(
-    query: String,
-    onQueryChange: (String) -> Unit
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(50.dp),
-        color = MaterialTheme.colorScheme.surface
-    ) {
-        Row(
-            modifier = Modifier.padding(
-                horizontal = 16.dp,
-                vertical = 10.dp
-            ),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Box(
-                modifier = Modifier.weight(1f)
-            ) {
-                if (query.isEmpty()) {
-                    Text(
-                        text = "Busca por nombre",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.outline
-                    )
-                }
-
-                BasicTextField(
-                    value = query,
-                    onValueChange = onQueryChange,
-                    singleLine = true,
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(
-                        color = MaterialTheme.colorScheme.onPrimary
-                    ),
-                    cursorBrush = SolidColor(MaterialTheme.colorScheme.onPrimary),
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-
-            Image(
-                painter = painterResource(R.drawable.search),
-                contentDescription = "Buscar",
-                modifier = Modifier.size(24.dp),
-                colorFilter = ColorFilter.tint(
-                    MaterialTheme.colorScheme.onPrimary
-                )
-            )
-        }
-    }
-}
-
-@Composable
-private fun InfusionsFilterBar(activeFilters: Int) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(0.82f),
-        shape = RoundedCornerShape(50.dp),
-        color = MaterialTheme.colorScheme.outline
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            TextButton(
-                onClick = { },
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxSize()
-            ) {
-                Text(
-                    text = if (activeFilters > 0) "Filtros ($activeFilters)" else "Filtros",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-
-            TextButton(
-                onClick = { },
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxSize()
-            ) {
-                Text(
-                    text = "Ordenados",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun InfusionsCard(
-    infusion: Infusion
-) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable {
-                // Más adelante conectaremos aquí el detalle de la infusión.
-            },
-        shape = RoundedCornerShape(25.dp),
-        color = MaterialTheme.colorScheme.surface
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    horizontal = 20.dp,
-                    vertical = 16.dp
-                ),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(end = 12.dp)
-            ) {
-                Text(
-                    text = infusion.name,
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onPrimary
-                )
-
-                if (!infusion.botanicalName.isNullOrBlank()) {
-                    Text(
-                        text = infusion.botanicalName,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onPrimary
-                    )
-                }
-
-                if (!infusion.description.isNullOrBlank()) {
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    Text(
-                        text = infusion.description,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-
-                if (infusion.tastingNotes.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    Text(
-                        text = infusion.tastingNotes.joinToString(" · ") { it.label },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onPrimary
-                    )
-                }
-
-                if (infusion.benefits.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    Text(
-                        text = infusion.benefits.joinToString(" · ") { it.label },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onPrimary
-                    )
-                }
-            }
-
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(50.dp)
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.star),
-                    contentDescription = "Favoritos",
-                    modifier = Modifier.size(24.dp),
-                    colorFilter = ColorFilter.tint(
-                        MaterialTheme.colorScheme.onPrimary
-                    )
-                )
-
-                Image(
-                    painter = painterResource(R.drawable.arrow),
-                    contentDescription = "Ver detalle",
-                    modifier = Modifier.size(24.dp),
-                    colorFilter = ColorFilter.tint(
-                        MaterialTheme.colorScheme.onPrimary
-                    )
-                )
-            }
         }
     }
 }
