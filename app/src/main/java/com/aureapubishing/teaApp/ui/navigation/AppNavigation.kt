@@ -94,6 +94,21 @@ fun AppNavHost(
     onPersonalTeaOpened: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // Un visitante puede explorar sin iniciar sesión. Estas rutas solo se usan
+    // cuando él elige entrar desde el aviso de favoritos.
+    val goToLogin = {
+        onClearAuthError()
+        navController.navigate(Screen.Login.route) {
+            launchSingleTop = true
+        }
+    }
+    val goToRegister = {
+        onClearAuthError()
+        navController.navigate(Screen.Register.route) {
+            launchSingleTop = true
+        }
+    }
+
     NavHost(
         navController = navController,
         startDestination = Screen.Home.route,
@@ -163,7 +178,9 @@ fun AppNavHost(
                     navController.navigate(
                         "${Screen.InfusionDetail.route}/$infusionId"
                     )
-                }
+                },
+                onRequireLogin = goToLogin,
+                onRequireRegister = goToRegister
             )
         }
 
@@ -223,7 +240,9 @@ fun AppNavHost(
             InfusionDetailScreen(
                 onBack = {
                     navController.popBackStack()
-                }
+                },
+                onRequireLogin = goToLogin,
+                onRequireRegister = goToRegister
             )
         }
 
@@ -239,7 +258,19 @@ fun AppNavHost(
                 },
                 onAddPersonalTea = {
                     navController.navigate(Screen.CreatePersonalTea.route)
-                }
+                },
+                onTeaClick = { teaId ->
+                    navController.navigate(
+                        "${Screen.TeaDetail.route}/$teaId"
+                    )
+                },
+                onInfusionClick = { infusionId ->
+                    navController.navigate(
+                        "${Screen.InfusionDetail.route}/$infusionId"
+                    )
+                },
+                onRequireLogin = goToLogin,
+                onRequireRegister = goToRegister
             )
         }
 

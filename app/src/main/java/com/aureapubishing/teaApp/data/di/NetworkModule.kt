@@ -6,6 +6,7 @@ import com.aureapubishing.teaApp.data.remote.api.InfusionApiService
 import com.aureapubishing.teaApp.data.remote.api.PersonalTeaApiService
 import com.aureapubishing.teaApp.data.remote.network.AuthInterceptor
 import com.aureapubishing.teaApp.data.remote.network.RetrofitClient
+import com.aureapubishing.teaApp.data.remote.api.FavoritesApiService
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -66,5 +67,13 @@ object NetworkModule {
         retrofit: Retrofit
     ): InfusionApiService {
         return retrofit.create(InfusionApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideFavoritesApiService(
+        retrofit: Retrofit
+    ): FavoritesApiService {
+        return retrofit.create(FavoritesApiService::class.java)
     }
 }

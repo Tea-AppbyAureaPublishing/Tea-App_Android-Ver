@@ -6,11 +6,13 @@ import com.aureapubishing.teaApp.data.remote.dto.AuthResponseDto
 import com.aureapubishing.teaApp.data.remote.dto.LoginRequestDto
 import com.aureapubishing.teaApp.data.remote.dto.RegisterRequestDto
 import com.aureapubishing.teaApp.domain.repository.AuthRepository
+import com.aureapubishing.teaApp.domain.repository.FavoritesRepository
 import javax.inject.Inject
 
 class AuthRepositoryImpl @Inject constructor(
     private val authApi: AuthApiService,
-    private val tokenDataStore: AuthTokenDataStore
+    private val tokenDataStore: AuthTokenDataStore,
+    private val favoritesRepository: FavoritesRepository
 ) : AuthRepository {
 
     override suspend fun login(
@@ -49,5 +51,8 @@ class AuthRepositoryImpl @Inject constructor(
 
     override suspend fun logout() {
         tokenDataStore.clearToken()
+
+        // Los favoritos pertenecen a la sesión que se cierra.
+        favoritesRepository.clear()
     }
 }

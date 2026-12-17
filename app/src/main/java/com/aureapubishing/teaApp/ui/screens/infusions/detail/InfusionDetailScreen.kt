@@ -25,15 +25,30 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.aureapubishing.teaApp.ui.viewmodel.InfusionDetailViewModel
+import com.aureapubishing.teaApp.data.mapper.toFavorite
+import com.aureapubishing.teaApp.domain.model.FavoriteKey
+import com.aureapubishing.teaApp.domain.model.FavoriteType
+import com.aureapubishing.teaApp.ui.components.FavoritesHost
+import com.aureapubishing.teaApp.ui.viewmodel.FavoritesViewModel
 
 @Composable
 fun InfusionDetailScreen(
     onBack: () -> Unit,
-    viewModel: InfusionDetailViewModel = hiltViewModel()
+    onRequireLogin: () -> Unit,
+    onRequireRegister: () -> Unit,
+    viewModel: InfusionDetailViewModel = hiltViewModel(),
+    favoritesViewModel: FavoritesViewModel = hiltViewModel()
 ) {
+    val favoriteKeys by favoritesViewModel.favoriteKeys.collectAsState()
     val infusion by viewModel.infusion.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val error by viewModel.error.collectAsState()
+
+    FavoritesHost(
+        viewModel = favoritesViewModel,
+        onRequireLogin = onRequireLogin,
+        onRequireRegister = onRequireRegister
+    )
 
     Column(
         modifier = Modifier
@@ -44,15 +59,13 @@ fun InfusionDetailScreen(
     ) {
         when {
             infusion != null -> {
-                InfusionDetailContent(infusion = infusion!!)
-
-                if (error != null) {
-                    Text(
-                        text = error!!,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
+                InfusionDetailContent(
+                    infusion = infusion!!,
+                    isFavorite = FavoriteKey(FavoriteType.INFUSION, infusion!!.id) in favoriteKeys,
+                    onToggleFavorite = {
+                        favoritesViewModel.toggleFavorite(infusion!!.toFavorite())
+                    }
+                )
             }
 
             isLoading -> {

@@ -22,15 +22,20 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.aureapubishing.teaApp.R
+import androidx.compose.runtime.saveable.rememberSaveable
 
 // Pantalla principal del perfil
 @Composable
 fun ProfileScreen(
     onEditProfileClick: () -> Unit,
     onCerrarSesionClick: () -> Unit,
-    onAddPersonalTea: () -> Unit
+    onAddPersonalTea: () -> Unit,
+    onTeaClick: (Int) -> Unit,
+    onInfusionClick: (Int) -> Unit,
+    onRequireLogin: () -> Unit,
+    onRequireRegister: () -> Unit
 ) {
-    var selectedSection by remember { mutableStateOf<String?>(null) }
+    var selectedSection by rememberSaveable { mutableStateOf<String?>(null) }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -51,7 +56,11 @@ fun ProfileScreen(
 
             SelectedProfileSection(
                 selectedSection = selectedSection,
-                onAddPersonalTea = onAddPersonalTea
+                onAddPersonalTea = onAddPersonalTea,
+                onTeaClick = onTeaClick,
+                onInfusionClick = onInfusionClick,
+                onRequireLogin = onRequireLogin,
+                onRequireRegister = onRequireRegister
             )
         }
     }
@@ -61,7 +70,11 @@ fun ProfileScreen(
 @Composable
 private fun SelectedProfileSection(
     selectedSection: String?,
-    onAddPersonalTea: () -> Unit
+    onAddPersonalTea: () -> Unit,
+    onTeaClick: (Int) -> Unit,
+    onInfusionClick: (Int) -> Unit,
+    onRequireLogin: () -> Unit,
+    onRequireRegister: () -> Unit
 ) {
     when (selectedSection) {
         "Tés propios" -> {
@@ -69,7 +82,12 @@ private fun SelectedProfileSection(
         }
 
         "Tés favoritos" -> {
-            EmptySectionContent("Todavía no tienes tés favoritos")
+            FavoritesSection(
+                onTeaClick = onTeaClick,
+                onInfusionClick = onInfusionClick,
+                onRequireLogin = onRequireLogin,
+                onRequireRegister = onRequireRegister
+            )
         }
 
         null -> {

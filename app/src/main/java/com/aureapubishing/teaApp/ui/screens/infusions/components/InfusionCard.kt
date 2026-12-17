@@ -1,4 +1,3 @@
-
 package com.aureapubishing.teaApp.ui.screens.infusions.components
 
 import androidx.compose.foundation.layout.Arrangement
@@ -12,15 +11,19 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.aureapubishing.teaApp.domain.model.Infusion
+import com.aureapubishing.teaApp.ui.components.FavoriteButton
 
 @Composable
 fun InfusionCard(
     infusion: Infusion,
+    isFavorite: Boolean,
+    onFavoriteClick: () -> Unit,
     onClick: () -> Unit
 ) {
     Card(
@@ -36,19 +39,30 @@ fun InfusionCard(
     ) {
         Column(
             modifier = Modifier.padding(
-                horizontal = 18.dp,
-                vertical = 13.dp
+                start = 18.dp,
+                end = 8.dp,
+                top = 8.dp,
+                bottom = 13.dp
             ),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Text(
-                text = infusion.name,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = infusion.name,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+
+                FavoriteButton(
+                    isFavorite = isFavorite,
+                    itemName = infusion.name,
+                    onClick = onFavoriteClick
+                )
+            }
 
             Text(
                 text = infusion.botanicalName ?: "Infusión",

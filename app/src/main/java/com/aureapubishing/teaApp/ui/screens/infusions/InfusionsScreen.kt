@@ -38,14 +38,23 @@ import com.aureapubishing.teaApp.ui.screens.infusions.components.InfusionFilterB
 import com.aureapubishing.teaApp.ui.screens.infusions.components.InfusionFilterOption
 import com.aureapubishing.teaApp.ui.screens.infusions.components.InfusionSearchBar
 import com.aureapubishing.teaApp.ui.viewmodel.InfusionsViewModel
+import com.aureapubishing.teaApp.data.mapper.toFavorite
+import com.aureapubishing.teaApp.domain.model.FavoriteKey
+import com.aureapubishing.teaApp.domain.model.FavoriteType
+import com.aureapubishing.teaApp.ui.components.FavoritesHost
+import com.aureapubishing.teaApp.ui.viewmodel.FavoritesViewModel
 
 @Composable
 fun InfusionsScreen(
     onNext: () -> Unit,
     onInfusionClick: (Int) -> Unit,
     onAddPersonalTea: () -> Unit,
-    viewModel: InfusionsViewModel = hiltViewModel()
+    onRequireLogin: () -> Unit,
+    onRequireRegister: () -> Unit,
+    viewModel: InfusionsViewModel = hiltViewModel(),
+    favoritesViewModel: FavoritesViewModel = hiltViewModel()
 ) {
+    val favoriteKeys by favoritesViewModel.favoriteKeys.collectAsState()
     val infusions by viewModel.infusions.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val error by viewModel.error.collectAsState()
@@ -90,6 +99,11 @@ fun InfusionsScreen(
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
+        FavoritesHost(
+            viewModel = favoritesViewModel,
+            onRequireLogin = onRequireLogin,
+            onRequireRegister = onRequireRegister
+        )
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -228,6 +242,10 @@ fun InfusionsScreen(
                         ) { infusion ->
                             InfusionCard(
                                 infusion = infusion,
+                                isFavorite = FavoriteKey(FavoriteType.INFUSION, infusion.id) in favoriteKeys,
+                                onFavoriteClick = {
+                                    favoritesViewModel.toggleFavorite(infusion.toFavorite())
+                                },
                                 onClick = {
                                     onInfusionClick(infusion.id)
                                 }

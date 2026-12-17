@@ -23,9 +23,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.aureapubishing.teaApp.R
 import com.aureapubishing.teaApp.domain.model.Infusion
+import androidx.compose.foundation.layout.Row
+import com.aureapubishing.teaApp.ui.components.FavoriteButton
 
 @Composable
-fun InfusionDetailContent(infusion: Infusion) {
+fun InfusionDetailContent(
+    infusion: Infusion,
+    isFavorite: Boolean,
+    onToggleFavorite: () -> Unit
+) {
     val colors = MaterialTheme.colorScheme
 
     Card(
@@ -48,6 +54,16 @@ fun InfusionDetailContent(infusion: Infusion) {
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                FavoriteButton(
+                    isFavorite = isFavorite,
+                    itemName = infusion.name,
+                    onClick = onToggleFavorite
+                )
+            }
             Text(
                 text = infusion.name,
                 modifier = Modifier.fillMaxWidth(),
