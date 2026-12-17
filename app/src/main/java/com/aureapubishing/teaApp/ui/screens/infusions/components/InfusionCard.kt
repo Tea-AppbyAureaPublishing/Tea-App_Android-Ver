@@ -1,5 +1,5 @@
-package com.aureapubishing.teaApp.ui.screens.infusions.components
 
+package com.aureapubishing.teaApp.ui.screens.infusions.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -51,7 +51,7 @@ fun InfusionCard(
             )
 
             Text(
-                text = infusion.description,
+                text = infusion.botanicalName ?: "Infusión",
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.tertiary,
                 maxLines = 1,
@@ -61,8 +61,16 @@ fun InfusionCard(
             Row(
                 modifier = Modifier.padding(
                     horizontal = 8.dp
-                ),
+                )
             ) {
+                Text(
+                    text = infusion.description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+
                 Text(
                     text = ">",
                     style = MaterialTheme.typography.bodySmall,

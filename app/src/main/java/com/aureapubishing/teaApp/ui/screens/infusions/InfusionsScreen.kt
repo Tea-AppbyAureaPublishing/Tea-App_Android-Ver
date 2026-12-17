@@ -33,11 +33,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.aureapubishing.teaApp.R
-import com.aureapubishing.teaApp.domain.model.Infusion
 import com.aureapubishing.teaApp.ui.screens.infusions.components.InfusionCard
-import com.aureapubishing.teaApp.ui.screens.teas.components.TeaFilterOption
-import com.aureapubishing.teaApp.ui.screens.teas.components.TeasFilterBar
-import com.aureapubishing.teaApp.ui.screens.teas.components.TeasSearchBar
+import com.aureapubishing.teaApp.ui.screens.infusions.components.InfusionFilterBar
+import com.aureapubishing.teaApp.ui.screens.infusions.components.InfusionFilterOption
+import com.aureapubishing.teaApp.ui.screens.infusions.components.InfusionSearchBar
 import com.aureapubishing.teaApp.ui.viewmodel.InfusionsViewModel
 
 @Composable
@@ -47,7 +46,7 @@ fun InfusionsScreen(
     onAddPersonalTea: () -> Unit,
     viewModel: InfusionsViewModel = hiltViewModel()
 ) {
-    val infusion by viewModel.infusions.collectAsState()
+    val infusions by viewModel.infusions.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val error by viewModel.error.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
@@ -56,7 +55,7 @@ fun InfusionsScreen(
     val selectedNotes by viewModel.selectedNotes.collectAsState()
 
     val searchResults by viewModel.searchResults.collectAsState()
-    val displayedInfusions = searchResults ?: infusion
+    val displayedInfusions = searchResults ?: infusions
 
     val listState = rememberLazyListState()
 
@@ -71,21 +70,21 @@ fun InfusionsScreen(
         }
     }
 
-    val typeOptions = infusion
-        .map { TeaFilterOption(it.description, it.description) }
+    val typeOptions = infusions
+        .map { InfusionFilterOption(it.description, it.description) }
         .distinctBy { it.value }
         .sortedBy { it.label }
 
-    val benefitOptions = infusion
+    val benefitOptions = infusions
         .flatMap { it.benefits }
         .distinctBy { it.code }
-        .map { TeaFilterOption(it.code, it.label) }
+        .map { InfusionFilterOption(it.code, it.label) }
         .sortedBy { it.label }
 
-    val noteOptions = infusion
+    val noteOptions = infusions
         .flatMap { it.tastingNotes }
         .distinctBy { it.code }
-        .map { TeaFilterOption(it.code, it.label) }
+        .map { InfusionFilterOption(it.code, it.label) }
         .sortedBy { it.label }
 
     Box(
@@ -102,18 +101,18 @@ fun InfusionsScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text(
-                text = "Listado de tés",
+                text = "Listado de infusiones",
                 style = MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.colorScheme.tertiary,
                 textAlign = TextAlign.Center
             )
 
-            TeasSearchBar(
+            InfusionSearchBar(
                 query = searchQuery,
                 onQueryChange = viewModel::setSearchQuery
             )
 
-            TeasFilterBar(
+            InfusionFilterBar(
                 typeOptions = typeOptions,
                 benefitOptions = benefitOptions,
                 noteOptions = noteOptions,
@@ -138,7 +137,7 @@ fun InfusionsScreen(
             )
 
             when {
-                error != null && infusion.isEmpty() -> {
+                error != null && infusions.isEmpty() -> {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -147,7 +146,7 @@ fun InfusionsScreen(
                         verticalArrangement = Arrangement.Center
                     ) {
                         Text(
-                            text = "No se ha podido cargar el catálogo.",
+                            text = "No se han podido cargar las infusiones.",
                             color = MaterialTheme.colorScheme.error,
                             textAlign = TextAlign.Center
                         )
@@ -166,7 +165,7 @@ fun InfusionsScreen(
                     }
                 }
 
-                isLoading && infusion.isEmpty() -> {
+                isLoading && infusions.isEmpty() -> {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -174,14 +173,14 @@ fun InfusionsScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "Cargando tés...",
+                            text = "Cargando infusiones...",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
 
-                infusion.isEmpty() -> {
+                infusions.isEmpty() -> {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -189,7 +188,22 @@ fun InfusionsScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "Todavía no hay tés disponibles.",
+                            text = "Todavía no hay infusiones disponibles.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+
+                displayedInfusions.isEmpty() -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "No se han encontrado infusiones.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -212,23 +226,28 @@ fun InfusionsScreen(
                             items = displayedInfusions,
                             key = { infusion -> infusion.id }
                         ) { infusion ->
-
+                            InfusionCard(
+                                infusion = infusion,
+                                onClick = {
+                                    onInfusionClick(infusion.id)
+                                }
+                            )
                         }
                     }
                 }
             }
 
-            if (isLoading && infusion.isNotEmpty()) {
+            if (isLoading && infusions.isNotEmpty()) {
                 Text(
-                    text = "Actualizando catálogo...",
+                    text = "Actualizando infusiones...",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary
                 )
             }
 
-            if (error != null && infusion.isNotEmpty()) {
+            if (error != null && infusions.isNotEmpty()) {
                 Text(
-                    text = "No se pudo actualizar: $error",
+                    text = "No se pudieron actualizar las infusiones: $error",
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -250,7 +269,7 @@ fun InfusionsScreen(
         ) {
             Image(
                 painter = painterResource(R.drawable.add),
-                contentDescription = "Añadir té",
+                contentDescription = "Añadir infusión propia",
                 modifier = Modifier.size(30.dp),
                 colorFilter = ColorFilter.tint(
                     MaterialTheme.colorScheme.onTertiary
