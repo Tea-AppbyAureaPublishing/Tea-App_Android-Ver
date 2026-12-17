@@ -1,3 +1,4 @@
+
 package com.aureapubishing.teaApp.ui.screens.profile
 
 import androidx.compose.foundation.Image
@@ -15,26 +16,23 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.aureapubishing.teaApp.R
-import com.aureapubishing.teaApp.ui.navigation.Screen
-
 
 // Pantalla principal del perfil
 @Composable
 fun ProfileScreen(
     onEditProfileClick: () -> Unit,
-    onCerrarSesionClick: () -> Unit
+    onCerrarSesionClick: () -> Unit,
+    onAddPersonalTea: () -> Unit
 ) {
-    // Al entrar no habrá ninguna sección seleccionada
     var selectedSection by remember { mutableStateOf<String?>(null) }
 
-    Box(
-        modifier = Modifier
-    ){
+    Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -51,9 +49,9 @@ fun ProfileScreen(
                 onSectionSelected = { selectedSection = it }
             )
 
-            // Muestra el contenido de la sección seleccionada
             SelectedProfileSection(
-                selectedSection = selectedSection
+                selectedSection = selectedSection,
+                onAddPersonalTea = onAddPersonalTea
             )
         }
     }
@@ -62,11 +60,12 @@ fun ProfileScreen(
 // Decide qué contenido mostrar según la sección seleccionada
 @Composable
 private fun SelectedProfileSection(
-    selectedSection: String?
+    selectedSection: String?,
+    onAddPersonalTea: () -> Unit
 ) {
     when (selectedSection) {
         "Tés propios" -> {
-            MyTeasContent()
+            MyTeasContent(onAddPersonalTea = onAddPersonalTea)
         }
 
         "Tés favoritos" -> {
@@ -94,7 +93,7 @@ fun ProfileContent(
         Text(
             text = "Mi perfil",
             style = MaterialTheme.typography.headlineLarge,
-            color = MaterialTheme.colorScheme.primary // Secondary300 (amarillo destacado del tema)
+            color = MaterialTheme.colorScheme.primary
         )
 
         Spacer(modifier = Modifier.height(20.dp))
@@ -128,7 +127,6 @@ fun ProfileUserCard(
             horizontalArrangement = Arrangement.spacedBy(25.dp)
         ) {
             ProfileImage()
-
             ProfileUserInformation()
         }
 
@@ -163,7 +161,7 @@ private fun ProfileImage() {
     }
 }
 
-// Nombre, correo
+// Nombre y correo
 @Composable
 private fun ProfileUserInformation() {
     Column(
@@ -186,7 +184,7 @@ private fun ProfileUserInformation() {
     }
 }
 
-// Botones de Editar perfil y cerrar sesion
+// Botones de editar perfil y cerrar sesión
 @Composable
 private fun ProfileUserClick(
     onEditProfileClick: () -> Unit,
@@ -218,7 +216,10 @@ private fun ProfileUserClick(
         Button(
             onClick = onCerrarSesionClick,
             modifier = Modifier.weight(1f),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+            contentPadding = PaddingValues(
+                horizontal = 12.dp,
+                vertical = 10.dp
+            ),
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.inverseSurface,
                 contentColor = MaterialTheme.colorScheme.inverseOnSurface
@@ -250,7 +251,6 @@ fun ProfileOption(
             .fillMaxWidth()
             .padding(horizontal = 20.dp, vertical = 10.dp)
     ) {
-
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -263,9 +263,7 @@ fun ProfileOption(
                     section = section,
                     isSelected = selectedSection == section,
                     modifier = Modifier.weight(1f),
-                    onClick = {
-                        onSectionSelected(section)
-                    }
+                    onClick = { onSectionSelected(section) }
                 )
             }
         }
@@ -288,9 +286,16 @@ private fun ProfileSectionButton(
             vertical = 8.dp
         ),
         colors = ButtonDefaults.buttonColors(
-            // Seleccionado: Primary400 / Secondary100 | No seleccionado: Secondary100 / Primary500
-            containerColor = if (isSelected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.surface,
-            contentColor = if (isSelected) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.onSurface
+            containerColor = if (isSelected) {
+                MaterialTheme.colorScheme.secondary
+            } else {
+                MaterialTheme.colorScheme.surface
+            },
+            contentColor = if (isSelected) {
+                MaterialTheme.colorScheme.onSecondary
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            }
         )
     ) {
         Text(
@@ -303,30 +308,52 @@ private fun ProfileSectionButton(
 
 // Contenido de la sección de tés propios
 @Composable
-fun MyTeasContent() {
-    // Lista provisional donde guardaremos los tés del usuario
-    val teas = remember { mutableStateListOf<String>() }
-
-    Column(
+fun MyTeasContent(
+    onAddPersonalTea: () -> Unit
+) {
+    Box(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 150.dp)
             .padding(horizontal = 20.dp)
     ) {
-        if (teas.isEmpty()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 80.dp)
+        ) {
             EmptySectionContent("Todavía no tienes tés propios")
-        } else {
-            teas.forEach { tea ->
-                MyTeaItem(tea)
-            }
+        }
+
+        // Botón para añadir un té propio
+        Button(
+            onClick = onAddPersonalTea,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(22.dp)
+                .size(58.dp),
+            shape = CircleShape,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.tertiary,
+                contentColor = MaterialTheme.colorScheme.onTertiary
+            ),
+            contentPadding = PaddingValues(0.dp)
+        ) {
+            Image(
+                painter = painterResource(R.drawable.add),
+                contentDescription = "Añadir té propio",
+                modifier = Modifier.size(30.dp),
+                colorFilter = ColorFilter.tint(
+                    MaterialTheme.colorScheme.onTertiary
+                )
+            )
         }
     }
 }
 
 // Tarjeta individual de un té propio
 @Composable
-private fun MyTeaItem(
-    tea: String
-) {
+private fun MyTeaItem(tea: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -349,9 +376,7 @@ private fun MyTeaItem(
 
 // Mensaje para las secciones que todavía están vacías
 @Composable
-fun EmptySectionContent(
-    message: String
-) {
+fun EmptySectionContent(message: String) {
     Box(
         modifier = Modifier
             .fillMaxWidth()

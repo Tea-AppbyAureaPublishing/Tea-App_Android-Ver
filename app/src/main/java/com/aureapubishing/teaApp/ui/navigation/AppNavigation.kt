@@ -235,12 +235,10 @@ fun AppNavHost(
                 },
                 onCerrarSesionClick = {
                     onLogout()
-                    navController.navigate(Screen.Home.route) {
-                        popUpTo(navController.graph.id) {
-                            inclusive = false
-                        }
-                        launchSingleTop = true
-                    }
+                    navController.navigate(Screen.Home.route)
+                },
+                onAddPersonalTea = {
+                    navController.navigate(Screen.CreatePersonalTea.route)
                 }
             )
         }
