@@ -35,6 +35,7 @@ import com.aureapubishing.teaApp.ui.screens.personaltea.CreatePersonalTeaScreen
 import com.aureapubishing.teaApp.ui.screens.teas.TeasScreen
 import com.aureapubishing.teaApp.ui.screens.teas.detail.TeaDetailScreen
 import com.aureapubishing.teaApp.ui.viewmodel.AuthUiState
+import com.aureapubishing.teaApp.ui.screens.infusions.detail.InfusionDetailScreen
 
 // Mapa de rutas
 sealed class Screen(
@@ -204,6 +205,22 @@ fun AppNavHost(
             )
         ) {
             TeaDetailScreen(
+                onBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        // Detalle de la infusión
+        composable(
+            route = "${Screen.InfusionDetail.route}/{infusionId}",
+            arguments = listOf(
+                navArgument("infusionId") {
+                    type = NavType.IntType
+                }
+            )
+        ) {
+            InfusionDetailScreen(
                 onBack = {
                     navController.popBackStack()
                 }

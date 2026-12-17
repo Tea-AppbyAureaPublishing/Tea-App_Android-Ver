@@ -23,7 +23,8 @@ fun InfusionApi.toDomain(): Infusion {
         plantParts = plantParts,
         safetyNotes = safetyNotes,
         benefits = benefits.map { it.toBenefit() },
-        tastingNotes = tastingNotes.map { it.toTastingNote() }
+        tastingNotes = tastingNotes.map { it.toTastingNote() },
+        preparations = preparations.map { it.toDomain() }
     )
 }
 
@@ -66,7 +67,8 @@ fun InfusionEntity.toDomain(): Infusion {
         plantParts = emptyList(),
         safetyNotes = safetyNotes,
         benefits = emptyList(),
-        tastingNotes = emptyList()
+        tastingNotes = emptyList(),
+        preparations = emptyList()
     )
 }
 
@@ -93,6 +95,7 @@ fun InfusionWithRelations.toDomain(): Infusion {
         plantParts = emptyList(),
         safetyNotes = infusion.safetyNotes,
         benefits = benefits.map { it.toDomain() },
-        tastingNotes = tastingNotes.map { it.toDomain() }
+        tastingNotes = tastingNotes.map { it.toDomain() },
+        preparations = preparations.map { it.toDomain() }
     )
 }

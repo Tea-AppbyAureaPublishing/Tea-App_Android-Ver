@@ -4,9 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aureapubishing.teaApp.domain.model.Infusion
-import com.aureapubishing.teaApp.domain.model.Tea
 import com.aureapubishing.teaApp.domain.repository.InfusionRepository
-import com.aureapubishing.teaApp.domain.repository.TeaRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,7 +17,8 @@ class InfusionDetailViewModel @Inject constructor(
     private val repository: InfusionRepository
 ) : ViewModel() {
 
-    private val infusionId: Int = checkNotNull(savedStateHandle["InfusionId"])
+    private val infusionId: Int =
+        checkNotNull(savedStateHandle["infusionId"])
 
     private val _infusion = MutableStateFlow<Infusion?>(null)
     val infusion: StateFlow<Infusion?> = _infusion
@@ -39,20 +38,20 @@ class InfusionDetailViewModel @Inject constructor(
             _isLoading.value = true
             _error.value = null
 
-            // Primero intentamos mostrar los datos locales.
+            // Primero mostramos los datos guardados localmente.
             _infusion.value = repository.getInfusionById(infusionId)
 
             try {
-                // Después actualizamos el detalle desde el backend.
+                // Actualizamos la información desde el backend.
                 repository.refreshInfusionDetail(infusionId)
 
-                // Recuperamos la versión actualizada de Room.
+                // Recuperamos los datos actualizados de Room.
                 _infusion.value = repository.getInfusionById(infusionId)
 
             } catch (exception: Exception) {
                 _error.value = if (_infusion.value == null) {
                     exception.message
-                        ?: "No se ha podido cargar la ficha del té."
+                        ?: "No se ha podido cargar la ficha de la infusión."
                 } else {
                     "No se ha podido actualizar la información. Mostrando los datos guardados."
                 }

@@ -24,9 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.aureapubishing.teaApp.ui.screens.teas.detail.TeaDetailContent
 import com.aureapubishing.teaApp.ui.viewmodel.InfusionDetailViewModel
-import com.aureapubishing.teaApp.ui.viewmodel.TeaDetailViewModel
 
 @Composable
 fun InfusionDetailScreen(
@@ -72,7 +70,7 @@ fun InfusionDetailScreen(
 
             else -> {
                 Text(
-                    text = error ?: "No se ha encontrado este té.",
+                    text = error ?: "No se ha encontrado esta infusión.",
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.error
                 )
@@ -96,7 +94,10 @@ fun InfusionDetailScreen(
             elevation = ButtonDefaults.buttonElevation(
                 defaultElevation = 2.dp
             ),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+            contentPadding = PaddingValues(
+                horizontal = 16.dp,
+                vertical = 8.dp
+            )
         ) {
             Text(
                 text = "< Volver al listado",

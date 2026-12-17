@@ -1,3 +1,4 @@
+
 package com.aureapubishing.teaApp.ui.screens.infusions.detail
 
 import androidx.compose.foundation.BorderStroke
@@ -65,22 +66,6 @@ fun InfusionDetailContent(infusion: Infusion) {
                     .height(30.dp)
             )
 
-            Surface(
-                shape = RoundedCornerShape(50.dp),
-                color = colors.tertiary
-            ) {
-                Text(
-                    text = "Tipo: ${infusion.description}",
-                    modifier = Modifier.padding(
-                        horizontal = 14.dp,
-                        vertical = 7.dp
-                    ),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = colors.onTertiary
-                )
-            }
-
             Column(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
@@ -88,6 +73,22 @@ fun InfusionDetailContent(infusion: Infusion) {
                     title = "Descripción",
                     content = infusion.description
                 )
+
+                infusion.botanicalName
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let {
+                        DetailSection(
+                            title = "Nombre botánico",
+                            content = it
+                        )
+                    }
+
+                if (infusion.plantParts.isNotEmpty()) {
+                    DetailSection(
+                        title = "Partes de la planta",
+                        content = infusion.plantParts.joinToString(", ")
+                    )
+                }
 
                 if (infusion.benefits.isNotEmpty()) {
                     DetailSection(
@@ -106,32 +107,41 @@ fun InfusionDetailContent(infusion: Infusion) {
                         }
                     )
                 }
-            }
-            /*
-                        if (infusion.preparations.isNotEmpty()) {
-                            Surface(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(20.dp),
-                                color = colors.secondaryContainer
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(16.dp),
-                                    verticalArrangement = Arrangement.spacedBy(14.dp)
-                                ) {
-                                    Text(
-                                        text = "Preparación",
-                                        style = MaterialTheme.typography.headlineSmall,
-                                        fontFamily = FontFamily.Serif,
-                                        fontWeight = FontWeight.Bold,
-                                        color = colors.onSecondary
-                                    )
 
-                                    infusion.preparations.forEach { preparation ->
-                                        PreparationCard(preparation)
-                                    }
+                infusion.safetyNotes
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let {
+                        DetailSection(
+                            title = "Advertencias",
+                            content = it
+                        )
+                    }
+            }
+
+            if (infusion.preparations.isNotEmpty()) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    color = colors.secondaryContainer
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        Text(
+                            text = "Preparación",
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontFamily = FontFamily.Serif,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.onSecondary
+                        )
+
+                        infusion.preparations.forEach { preparation ->
+                            PreparationCard(preparation)
+                        }
                     }
                 }
-            }*/
+            }
         }
     }
 }
