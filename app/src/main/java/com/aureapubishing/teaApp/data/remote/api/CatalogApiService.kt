@@ -10,6 +10,7 @@ import retrofit2.http.GET
 import retrofit2.http.Path
 import retrofit2.http.Query
 
+// Lo ideal seria moverlos a su propio fichero que se pudiera ver
 @Serializable
 data class CatalogResponse<T>(
     val data: List<T>

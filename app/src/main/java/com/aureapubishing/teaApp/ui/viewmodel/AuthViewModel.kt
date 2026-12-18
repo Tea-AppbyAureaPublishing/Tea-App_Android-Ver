@@ -3,7 +3,7 @@ package com.aureapubishing.teaApp.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aureapubishing.teaApp.data.local.preferences.AuthTokenDataStore
-import com.aureapubishing.teaApp.domain.repository.AuthRepository
+import com.aureapubishing.teaApp.data.repository.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -13,7 +13,6 @@ import retrofit2.HttpException
 import java.io.IOException
 import javax.inject.Inject
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.MutableStateFlow
 
 data class AuthUiState(
     val isLoading: Boolean = false,

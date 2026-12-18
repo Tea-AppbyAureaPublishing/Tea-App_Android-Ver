@@ -99,7 +99,9 @@ fun AppNavHost(
     ) {
 
         // Inicio de sesión
-        composable(Screen.Login.route) {
+        // ESta es la manera correcta, para hacer safe type navigation
+        composable<Screen.Login> {
+        //composable(Screen.Login.route) {
             LoginScreen(
                 onBack = {
                     if (!navController.popBackStack()) {
@@ -109,7 +111,8 @@ fun AppNavHost(
                 onLoggedIn = onAuthenticated,
                 onRegister = {
                     onClearAuthError()
-                    navController.navigate(Screen.Register.route)
+                    // Manera correcta
+                    navController.navigate(Screen.Register)
                 },
                 authUiState = authUiState,
                 onLogin = onLogin,
@@ -118,7 +121,8 @@ fun AppNavHost(
         }
 
         // Registro
-        composable(Screen.Register.route) {
+        composable<Screen.Register> {
+        //composable(Screen.Register.route) {
             RegisterScreen(
                 onBack = {
                     navController.popBackStack()

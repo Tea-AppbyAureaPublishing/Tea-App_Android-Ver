@@ -18,6 +18,8 @@ import javax.inject.Singleton
 
 @Singleton
 class CatalogRepositoryImpl @Inject constructor(
+    // La base de datos hay que envolverla en un LocalDataSource
+    // DAOs -> LocalDataSource -> Repository
     private val benefitDao: BenefitDao,
     private val tastingNoteDao: TastingNoteDao,
     private val database: AppDatabase,

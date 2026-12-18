@@ -39,7 +39,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.aureapubishing.teaApp.R
 import com.aureapubishing.teaApp.domain.model.Infusion
-import com.aureapubishing.teaApp.ui.viewmodel.InfusionsViewModel
 
 @Composable
 fun InfusionsScreen(

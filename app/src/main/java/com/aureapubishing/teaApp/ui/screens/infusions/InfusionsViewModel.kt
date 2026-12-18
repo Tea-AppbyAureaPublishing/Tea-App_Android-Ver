@@ -1,4 +1,4 @@
-package com.aureapubishing.teaApp.ui.viewmodel
+package com.aureapubishing.teaApp.ui.screens.infusions
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -12,11 +12,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+// Lo ideal es que los viewmodel esten cerca de las pantallas, no todos
 @HiltViewModel
 class InfusionsViewModel @Inject constructor(
     private val repository: InfusionRepository,

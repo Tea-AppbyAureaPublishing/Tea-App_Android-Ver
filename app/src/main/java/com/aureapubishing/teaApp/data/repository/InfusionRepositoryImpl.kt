@@ -7,6 +7,8 @@ import com.aureapubishing.teaApp.domain.model.Benefit
 import com.aureapubishing.teaApp.domain.model.Infusion
 import com.aureapubishing.teaApp.domain.model.TastingNote
 import com.aureapubishing.teaApp.domain.repository.InfusionRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -14,6 +16,9 @@ import javax.inject.Singleton
 class InfusionRepositoryImpl @Inject constructor(
     private val infusionApi: InfusionApiService
 ) : InfusionRepository {
+
+    // Todo compl
+    override val infusions: Flow<List<Infusion>> = MutableStateFlow(listOf<Infusion>())
 
     override suspend fun getInfusions(): List<Infusion> {
         val remote = mutableListOf<InfusionApi>()

@@ -6,7 +6,7 @@ import com.aureapubishing.teaApp.data.repository.InfusionRepositoryImpl
 import com.aureapubishing.teaApp.data.repository.TeaRepositoryImpl
 import com.aureapubishing.teaApp.data.repository.PersonalTeaRepositoryImpl
 import com.aureapubishing.teaApp.domain.repository.PersonalTeaRepository
-import com.aureapubishing.teaApp.domain.repository.AuthRepository
+import com.aureapubishing.teaApp.data.repository.AuthRepository
 import com.aureapubishing.teaApp.domain.repository.CatalogRepository
 import com.aureapubishing.teaApp.domain.repository.InfusionRepository
 import com.aureapubishing.teaApp.domain.repository.TeaRepository

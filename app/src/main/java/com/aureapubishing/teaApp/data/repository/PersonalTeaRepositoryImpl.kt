@@ -28,8 +28,21 @@ class PersonalTeaRepositoryImpl @Inject constructor(
     ): PersonalTea =
         personalTeaApi.createPersonalTea(request).data.toDomain()
 
-    override suspend fun getMine(): List<PersonalTea> =
-        personalTeaApi.getPersonalTeas().data.map { it.toDomain() }
+    override suspend fun getMine(): List<PersonalTea> {
+        // Con esto se espera que siempre vaya bien, ahora getPersonalTeas devuelve una respuesta
+        //   personalTeaApi.getPersonalTeas().data.map { it.toDomain() }
+        val response = personalTeaApi.getPersonalTeas()
+        return if (response.isSuccessful) {
+            val teas = response.body()!!
+            teas.data.map {
+                it.toDomain()
+            }
+        } else {
+            // Esto sigue estando mal por que lo ideal es que vuestro tipo de vuelta sea
+            // Result<List<PersonalTea>>
+            listOf()
+        }
+    }
 
     private fun PersonalTeaDto.toDomain() = PersonalTea(
         id = id,

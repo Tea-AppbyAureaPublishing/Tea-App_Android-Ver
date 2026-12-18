@@ -1,7 +1,8 @@
-package com.aureapubishing.teaApp.domain.repository
+package com.aureapubishing.teaApp.data.repository
 
 import com.aureapubishing.teaApp.data.remote.dto.AuthResponseDto
 
+// Los Repository no pertenecen a la capa de dominio
 interface AuthRepository {
 
     suspend fun login(

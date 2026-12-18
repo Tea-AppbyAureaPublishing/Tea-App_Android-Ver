@@ -5,11 +5,11 @@ import com.aureapubishing.teaApp.data.remote.api.AuthApiService
 import com.aureapubishing.teaApp.data.remote.dto.AuthResponseDto
 import com.aureapubishing.teaApp.data.remote.dto.LoginRequestDto
 import com.aureapubishing.teaApp.data.remote.dto.RegisterRequestDto
-import com.aureapubishing.teaApp.domain.repository.AuthRepository
 import javax.inject.Inject
 
 class AuthRepositoryImpl @Inject constructor(
     private val authApi: AuthApiService,
+    // Esto debería estar envuelto en un localDataSource
     private val tokenDataStore: AuthTokenDataStore
 ) : AuthRepository {
 
