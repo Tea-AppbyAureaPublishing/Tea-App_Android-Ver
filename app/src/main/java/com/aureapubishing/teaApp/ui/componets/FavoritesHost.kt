@@ -1,4 +1,4 @@
-package com.aureapubishing.teaApp.ui.components
+package com.aureapubishing.teaApp.ui.componets
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column

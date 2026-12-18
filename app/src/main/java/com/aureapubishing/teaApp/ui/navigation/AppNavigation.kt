@@ -196,7 +196,9 @@ fun AppNavHost(
                 onAddPersonalTea = {
                     onPersonalTeaOpened(Screen.Teas.route)
                     navController.navigate(Screen.CreatePersonalTea.route)
-                }
+                },
+                onRequireLogin = goToLogin,
+                onRequireRegister = goToRegister
             )
         }
 

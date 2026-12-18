@@ -28,7 +28,7 @@ import com.aureapubishing.teaApp.ui.viewmodel.InfusionDetailViewModel
 import com.aureapubishing.teaApp.data.mapper.toFavorite
 import com.aureapubishing.teaApp.domain.model.FavoriteKey
 import com.aureapubishing.teaApp.domain.model.FavoriteType
-import com.aureapubishing.teaApp.ui.components.FavoritesHost
+import com.aureapubishing.teaApp.ui.componets.FavoritesHost
 import com.aureapubishing.teaApp.ui.viewmodel.FavoritesViewModel
 
 @Composable

@@ -28,8 +28,6 @@ class FavoritesRepositoryImpl @Inject constructor(
     private val _favorites = MutableStateFlow<List<Favorite>>(emptyList())
     override val favorites: StateFlow<List<Favorite>> = _favorites.asStateFlow()
 
-    // Las escrituras van una detrás de otra: un "marcar y desmarcar" rápido
-    // llega al backend en el mismo orden.
     private val writeMutex = Mutex()
 
     // Sirven para descartar una descarga "vieja": si mientras se descargaba
@@ -66,8 +64,6 @@ class FavoritesRepositoryImpl @Inject constructor(
         _favorites.update { listOf(favorite) + it }
 
         try {
-            // NonCancellable: si el usuario sale de la pantalla a mitad de la
-            // petición, no se deja el estado local a medias.
             withContext(NonCancellable) {
                 writeMutex.withLock {
                     api.addFavorite(

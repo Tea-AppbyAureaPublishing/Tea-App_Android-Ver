@@ -37,6 +37,7 @@ import androidx.compose.runtime.setValue
 import com.aureapubishing.teaApp.data.mapper.toFavorite
 import com.aureapubishing.teaApp.domain.model.FavoriteKey
 import com.aureapubishing.teaApp.domain.model.FavoriteType
+import com.aureapubishing.teaApp.ui.componets.FavoritesHost
 import com.aureapubishing.teaApp.ui.viewmodel.FavoritesViewModel
 
 @Composable
@@ -44,6 +45,8 @@ fun TeasScreen(
     onNext: () -> Unit,
     onTeaClick: (Int) -> Unit,
     onAddPersonalTea: () -> Unit,
+    onRequireLogin: () -> Unit,
+    onRequireRegister: () -> Unit,
     viewModel: TeaViewModel = hiltViewModel(),
     favoritesViewModel: FavoritesViewModel = hiltViewModel()
 ) {
@@ -92,6 +95,11 @@ fun TeasScreen(
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
+        FavoritesHost(
+            viewModel = favoritesViewModel,
+            onRequireLogin = onRequireLogin,
+            onRequireRegister = onRequireRegister
+        )
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -215,7 +223,7 @@ fun TeasScreen(
                         ) { tea ->
                             TeaCard(
                                 tea = tea,
-                                isFavorite = FavoriteKey(FavoriteType.INFUSION, tea.id) in favoriteKeys,
+                                isFavorite = FavoriteKey(FavoriteType.TEA, tea.id) in favoriteKeys,
                                 onFavoriteClick = {
                                     favoritesViewModel.toggleFavorite(tea.toFavorite())
                                 },

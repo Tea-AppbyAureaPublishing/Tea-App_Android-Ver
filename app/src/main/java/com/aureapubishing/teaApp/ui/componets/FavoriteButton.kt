@@ -25,7 +25,7 @@ fun FavoriteButton(
     ) {
         Icon(
             painter = painterResource(
-                if (isFavorite) R.drawable.star else R.drawable.star
+                if (isFavorite) R.drawable.star_full else R.drawable.star
             ),
             contentDescription = if (isFavorite) {
                 "Quitar $itemName de favoritos"
