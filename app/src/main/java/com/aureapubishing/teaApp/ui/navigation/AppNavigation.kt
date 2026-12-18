@@ -8,12 +8,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -26,19 +22,21 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.rememberNavController
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import com.aureapubishing.teaApp.R
-import com.aureapubishing.teaApp.ui.layout.AppLayout
 import com.aureapubishing.teaApp.ui.screens.home.HomeScreen
 import com.aureapubishing.teaApp.ui.screens.infusions.InfusionsScreen
 import com.aureapubishing.teaApp.ui.screens.login.LoginScreen
 import com.aureapubishing.teaApp.ui.screens.login.RegisterScreen
 import com.aureapubishing.teaApp.ui.screens.profile.EditProfileScreen
 import com.aureapubishing.teaApp.ui.screens.profile.ProfileScreen
+import com.aureapubishing.teaApp.ui.screens.personaltea.CreatePersonalTeaScreen
 import com.aureapubishing.teaApp.ui.screens.teas.TeasScreen
+import com.aureapubishing.teaApp.ui.screens.teas.detail.TeaDetailScreen
+import com.aureapubishing.teaApp.ui.viewmodel.AuthUiState
 
-//Mapa de rutas
+// Mapa de rutas
 sealed class Screen(
     val route: String,
     val label: String,
@@ -51,30 +49,47 @@ sealed class Screen(
     data object Infusions : Screen("infusiones", "Infusiones", R.drawable.infusions)
     data object Teas : Screen("tes", "Tés", R.drawable.tea_leafs)
     data object Profile : Screen("perfil", "Perfil", R.drawable.profile)
-    // data object CreateTea : Screen("createTea", "Crear té")
+
     data object EditProfile : Screen("editProfile", "Editar perfil")
+    data object CreatePersonalTea : Screen("crear-te-propio", "Añadir té propio")
+
+    data object TeaDetail : Screen("detalle-te", "Detalle del té")
 }
 
-//Páginas en la barra de Navegación
-val bottomBarScreens = listOf(Screen.Infusions, Screen.Home, Screen.Teas)
+// Páginas en la barra de navegación
+val bottomBarScreens = listOf(
+    Screen.Infusions,
+    Screen.Home,
+    Screen.Teas
+)
 
-//Navegación sin ningún tipo de animación
+// Navegación entre pestañas
 fun NavHostController.navigateToTab(route: String) {
     navigate(route) {
-        popUpTo(graph.findStartDestination().id) { saveState = true }
+        popUpTo(graph.findStartDestination().id) {
+            saveState = true
+        }
         launchSingleTop = true
         restoreState = true
     }
 }
 
-//Función que actúa como un contenedor donde cambia el contenido
-// según la ruta inicial y según a donde vayamos
+// Contenedor principal de navegación
 @Composable
 fun AppNavHost(
     navController: NavHostController,
     onOpenProfile: () -> Unit,
-    onLogin: () -> Unit,
+    onLogin: (String, String) -> Unit,
+    onRegister: (String, String, String) -> Unit,
+    onAuthenticated: () -> Unit,
     onLogout: () -> Unit,
+    authUiState: AuthUiState,
+    onClearAuthError: () -> Unit,
+    selectedBenefits: List<String>,
+    selectedTastingNotes: List<String>,
+    onBenefitsApplied: (List<String>) -> Unit,
+    onTastingNotesApplied: (List<String>) -> Unit,
+    onPersonalTeaOpened: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     NavHost(
@@ -82,58 +97,136 @@ fun AppNavHost(
         startDestination = Screen.Home.route,
         modifier = modifier
     ) {
-        //Los composables registran una ruta de navegación
-        composable(Screen.Login.route) {
+
+        // Inicio de sesión
+        // ESta es la manera correcta, para hacer safe type navigation
+        composable<Screen.Login> {
+        //composable(Screen.Login.route) {
             LoginScreen(
-                onBack = { navController.popBackStack() },
-                onLoggedIn = {
-                    onLogin()
-                    navController.popBackStack(Screen.Login.route, inclusive = true)
-                    navController.navigateToTab(Screen.Profile.route)
+                onBack = {
+                    if (!navController.popBackStack()) {
+                        navController.navigateToTab(Screen.Home.route)
+                    }
                 },
-                onRegister = { navController.navigate(Screen.Register.route) }
+                onLoggedIn = onAuthenticated,
+                onRegister = {
+                    onClearAuthError()
+                    // Manera correcta
+                    navController.navigate(Screen.Register)
+                },
+                authUiState = authUiState,
+                onLogin = onLogin,
+                onClearError = onClearAuthError
             )
         }
 
-        composable(Screen.Register.route) {
+        // Registro
+        composable<Screen.Register> {
+        //composable(Screen.Register.route) {
             RegisterScreen(
-                onBack = { navController.popBackStack() },
+                onBack = {
+                    navController.popBackStack()
+                },
                 onLogin = {
+                    onClearAuthError()
+                    navController.popBackStack()
+                },
+                onRegistered = onAuthenticated,
+                authUiState = authUiState,
+                onRegister = onRegister,
+                onClearError = onClearAuthError
+            )
+        }
+
+        // Inicio
+        composable(Screen.Home.route) {
+            HomeScreen(
+                onNext = {
+                    navController.navigateToTab(Screen.Infusions.route)
+                },
+                selectedBenefits = selectedBenefits,
+                selectedTastingNotes = selectedTastingNotes,
+                onBenefitsApplied = onBenefitsApplied,
+                onTastingNotesApplied = onTastingNotesApplied
+            )
+        }
+
+        // Catálogo de infusiones
+        composable(Screen.Infusions.route) {
+            InfusionsScreen(
+                onNext = {
+                    navController.navigateToTab(Screen.Teas.route)
+                },
+                onAddPersonalTea = {
+                    onPersonalTeaOpened(Screen.Infusions.route)
+                    navController.navigate(Screen.CreatePersonalTea.route)
+                }
+            )
+        }
+
+        // Catálogo de tés
+        composable(Screen.Teas.route) {
+            TeasScreen(
+                onNext = onOpenProfile,
+                onTeaClick = { teaId ->
+                    navController.navigate(
+                        "${Screen.TeaDetail.route}/$teaId"
+                    )
+                },
+                onAddPersonalTea = {
+                    onPersonalTeaOpened(Screen.Teas.route)
+                    navController.navigate(Screen.CreatePersonalTea.route)
+                }
+            )
+        }
+
+        // Crear té o infusión propio
+        composable(Screen.CreatePersonalTea.route) {
+            CreatePersonalTeaScreen(
+                onBack = {
+                    navController.popBackStack()
+                },
+                onSaved = {
                     navController.popBackStack()
                 }
             )
         }
 
-        composable(Screen.Home.route) {
-            HomeScreen(
-                onNext = {
-                    navController.navigateToTab(Screen.Infusions.route)
-                })
-        }
-
-        composable(Screen.Infusions.route) {
-            InfusionsScreen(
-                onNext = {
-                    navController.navigateToTab(Screen.Teas.route)
+        // Detalle del té
+        composable(
+            route = "${Screen.TeaDetail.route}/{teaId}",
+            arguments = listOf(
+                navArgument("teaId") {
+                    type = NavType.IntType
+                }
+            )
+        ) {
+            TeaDetailScreen(
+                onBack = {
+                    navController.popBackStack()
                 }
             )
         }
 
-        composable(Screen.Teas.route) {
-            TeasScreen(onNext = onOpenProfile)
-        }
-
+        // Perfil
         composable(Screen.Profile.route) {
             ProfileScreen(
-                onEditProfileClick = { navController.navigate(Screen.EditProfile.route) },
+                onEditProfileClick = {
+                    navController.navigate(Screen.EditProfile.route)
+                },
                 onCerrarSesionClick = {
-                    // TODO(API): borrar el token guardado (y opcionalmente POST /auth/logout).
                     onLogout()
-                    navController.navigate(Screen.Home.route) { popUpTo(0) { inclusive = true } }
+                    navController.navigate(Screen.Home.route) {
+                        popUpTo(navController.graph.id) {
+                            inclusive = false
+                        }
+                        launchSingleTop = true
+                    }
                 }
             )
         }
 
+        // Editar perfil
         composable(Screen.EditProfile.route) {
             EditProfileScreen(
                 onConfirm = {
@@ -144,61 +237,7 @@ fun AppNavHost(
     }
 }
 
-
-//Main es el centro de la app, lleva el control y observa las rutas
-@Composable
-fun MainScreen() {
-    val navController = rememberNavController()
-
-    val currentRoute = navController
-        .currentBackStackEntryAsState()
-        .value?.destination?.route
-
-    // Detecta si estás en Login o en Register
-    val isAccessScreen =
-        currentRoute == Screen.Login.route ||
-                currentRoute == Screen.Register.route
-
-    //Guarda en memoria con remember Saveable si estas logueado o no
-    var isLoggedIn by rememberSaveable { mutableStateOf(false) }
-
-    // Único punto de entrada a Perfil: si no hay sesión, pide iniciarla
-    val openProfile = {
-        if (isLoggedIn) navController.navigateToTab(Screen.Profile.route)
-        else navController.navigate(Screen.Login.route)
-    }
-
-    Scaffold(
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        bottomBar = {
-            if (!isAccessScreen) {
-                TeaBottomBar(
-                    currentRoute = currentRoute,
-                    onTabClick = { navController.navigateToTab(it) }
-                )
-            }
-        }
-    ) { innerPadding ->
-
-        AppLayout(
-            modifier = Modifier.padding(innerPadding),
-            showHeader = currentRoute != Screen.Login.route,
-            isProfile = currentRoute == Screen.Profile.route ||
-                    currentRoute == Screen.EditProfile.route,
-            onProfileClick = openProfile
-        ) {
-            AppNavHost(
-                navController = navController,
-                onOpenProfile = openProfile,
-                onLogin = { isLoggedIn = true },
-                onLogout = { isLoggedIn = false },
-                modifier = Modifier.weight(1f)
-            )
-        }
-    }
-}
-
-//Es una barra personalizada y hecha a mano
+// Barra inferior personalizada
 @Composable
 fun TeaBottomBar(
     currentRoute: String?,
@@ -214,8 +253,6 @@ fun TeaBottomBar(
             .navigationBarsPadding()
             .height(72.dp)
     ) {
-
-        //Esto controla la el movimiento y tamaño de los elementos
         bottomBarScreens.forEach { screen ->
             val selected = currentRoute == screen.route
 
@@ -234,7 +271,10 @@ fun TeaBottomBar(
                             drawCircle(
                                 color = selectorColor,
                                 radius = 50.dp.toPx(),
-                                center = Offset(size.width / 2f, 25.dp.toPx())
+                                center = Offset(
+                                    size.width / 2f,
+                                    25.dp.toPx()
+                                )
                             )
                         }
                     }
@@ -242,7 +282,9 @@ fun TeaBottomBar(
                         indication = null,
                         interactionSource = null,
                         role = Role.Tab,
-                        onClick = { onTabClick(screen.route) }
+                        onClick = {
+                            onTabClick(screen.route)
+                        }
                     ),
                 contentAlignment = Alignment.Center
             ) {

@@ -8,11 +8,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -20,17 +22,27 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.aureapubishing.teaApp.R
 import com.aureapubishing.teaApp.ui.components.AppBackground
+import com.aureapubishing.teaApp.ui.viewmodel.AuthUiState
 
-// Pantalla principal de inicio de sesión
 @Composable
 fun LoginScreen(
     onBack: () -> Unit,
     onLoggedIn: () -> Unit,
-    onRegister: () -> Unit
+    onRegister: () -> Unit,
+    authUiState: AuthUiState,
+    onLogin: (String, String) -> Unit,
+    onClearError: () -> Unit
 ) {
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var error by remember { mutableStateOf<String?>(null) }
+    var email by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }
+    var validationError by remember { mutableStateOf<String?>(null) }
+
+    // Cuando el ViewModel confirma el login, salimos de esta pantalla.
+    LaunchedEffect(authUiState.isAuthenticated) {
+        if (authUiState.isAuthenticated) {
+            onLoggedIn()
+        }
+    }
 
     AppBackground {
         Column(
@@ -40,8 +52,6 @@ fun LoginScreen(
                 .padding(top = 30.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-
-            // Título
             Text(
                 text = "Bienvenido a Tea-App",
                 style = MaterialTheme.typography.headlineMedium,
@@ -50,7 +60,6 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Logo
             Image(
                 painter = painterResource(id = R.drawable.favicon),
                 contentDescription = "Logo de Tea-App",
@@ -59,46 +68,41 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Formulario
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                LoginForm(
-                    email = email,
-                    password = password,
-                    error = error,
-                    onEmailChange = {
-                        email = it
-                        error = null
-                    },
-                    onPasswordChange = {
-                        password = it
-                        error = null
-                    },
-                    onLogin = {
-                        error = validateLogin(email, password)
+            LoginForm(
+                email = email,
+                password = password,
+                error = validationError ?: authUiState.error,
+                isLoading = authUiState.isLoading,
+                onEmailChange = {
+                    email = it
+                    validationError = null
+                    onClearError()
+                },
+                onPasswordChange = {
+                    password = it
+                    validationError = null
+                    onClearError()
+                },
+                onLogin = {
+                    validationError = validateLogin(email, password)
 
-                        if (error == null) {
-                            onLoggedIn()
-                        }
-                    },
-                    onRegister = onRegister,
-                    onBack = onBack
-                )
-            }
+                    if (validationError == null) {
+                        onLogin(email.trim(), password)
+                    }
+                },
+                onRegister = onRegister,
+                onBack = onBack
+            )
         }
     }
 }
 
-// Formulario completo de inicio de sesión
 @Composable
 private fun LoginForm(
     email: String,
     password: String,
     error: String?,
+    isLoading: Boolean,
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onLogin: () -> Unit,
@@ -108,90 +112,92 @@ private fun LoginForm(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            // Secondary100 (color para tarjetas y superficies)
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(20.dp))
+            .padding(horizontal = 20.dp)
+            .background(
+                MaterialTheme.colorScheme.surface,
+                RoundedCornerShape(20.dp)
+            )
             .padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = "Iniciar sesión",
-            style = MaterialTheme.typography.headlineMedium, // Igual que "Crear cuenta" en RegisterScreen
-            color = MaterialTheme.colorScheme.onSurface // Primary500 (texto sobre superficie)
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        EmailField(
-            email = email,
-            onEmailChange = onEmailChange
+        OutlinedTextField(
+            value = email,
+            onValueChange = onEmailChange,
+            label = { Text("Correo electrónico *") },
+            placeholder = { Text("Introduce tu correo") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            enabled = !isLoading
         )
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        PasswordField(
-            password = password,
-            onPasswordChange = onPasswordChange
+        OutlinedTextField(
+            value = password,
+            onValueChange = onPasswordChange,
+            label = { Text("Contraseña *") },
+            placeholder = { Text("Introduce tu contraseña") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+            enabled = !isLoading
         )
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // Muestra el error si los datos no son válidos
         error?.let {
             Text(
                 text = it,
-                style = MaterialTheme.typography.bodySmall, // Estilo del tema para textos de error/ayuda
-                color = MaterialTheme.colorScheme.error // Color de error del tema
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error
             )
-
             Spacer(modifier = Modifier.height(8.dp))
         }
 
-        LoginButton(onClick = onLogin)
+        Button(
+            onClick = onLogin,
+            enabled = !isLoading,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            )
+        ) {
+            if (isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(22.dp),
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    strokeWidth = 2.dp
+                )
+            } else {
+                Text("Iniciar sesión")
+            }
+        }
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        LoginNavigationButtons(
-            onRegister = onRegister,
-            onBack = onBack
-        )
+        TextButton(
+            onClick = onRegister,
+            enabled = !isLoading
+        ) {
+            Text(
+                text = "¿No tienes cuenta? Regístrate",
+                color = MaterialTheme.colorScheme.secondary
+            )
+        }
     }
 }
 
-// Campo para introducir el correo electrónico
-@Composable
-private fun EmailField(
-    email: String,
-    onEmailChange: (String) -> Unit
-) {
-    OutlinedTextField(
-        value = email,
-        onValueChange = onEmailChange,
-        label = { Text("Correo electrónico *") },
-        placeholder = { Text("Introduce tu correo") },
-        modifier = Modifier.fillMaxWidth(),
-        singleLine = true
-    )
-}
-
-// Campo para introducir la contraseña
-@Composable
-private fun PasswordField(
-    password: String,
-    onPasswordChange: (String) -> Unit
-) {
-    OutlinedTextField(
-        value = password,
-        onValueChange = onPasswordChange,
-        label = { Text("Contraseña *") },
-        placeholder = { Text("Introduce tu contraseña") },
-        modifier = Modifier.fillMaxWidth(),
-        singleLine = true,
-        visualTransformation = PasswordVisualTransformation()
-    )
-}
-
-// Comprueba que el correo y la contraseña no estén vacíos
-// y que el correo tenga un formato válido
 private fun validateLogin(
     email: String,
     password: String
@@ -208,37 +214,4 @@ private fun validateLogin(
     }
 
     return null
-}
-
-// Botón para iniciar sesión
-@Composable
-private fun LoginButton(
-    onClick: () -> Unit
-) {
-    Button(
-        onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(50.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary, // Secondary300 (acción principal)
-            contentColor = MaterialTheme.colorScheme.onPrimary // Primary500 (texto sobre primario)
-        )
-    ) {
-        Text(text = "Iniciar sesión")
-    }
-}
-
-// Botones para ir al registro
-@Composable
-private fun LoginNavigationButtons(
-    onRegister: () -> Unit,
-    onBack: () -> Unit
-) {
-    TextButton(onClick = onRegister) {
-        Text(
-            text = "¿No tienes cuenta? Regístrate",
-            color = MaterialTheme.colorScheme.secondary // Primary400 (identidad verde secundaria)
-        )
-    }
 }
