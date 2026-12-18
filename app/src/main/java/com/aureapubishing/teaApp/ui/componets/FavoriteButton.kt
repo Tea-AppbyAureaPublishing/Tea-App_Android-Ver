@@ -37,7 +37,7 @@ fun FavoriteButton(
             } else {
                 MaterialTheme.colorScheme.onSurface
             },
-            modifier = Modifier.size(24.dp)
+            modifier = Modifier.size(35.dp)
         )
     }
 }

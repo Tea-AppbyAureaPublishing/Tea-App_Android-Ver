@@ -56,7 +56,10 @@ fun FavoritesHost(
                             onRequireLogin()
                         }
                     ) {
-                        Text("Iniciar sesión")
+                        Text(
+                            text = "Iniciar sesión",
+                            color = MaterialTheme.colorScheme.tertiary
+                        )
                     }
 
                     TextButton(
@@ -65,7 +68,10 @@ fun FavoritesHost(
                             onRequireRegister()
                         }
                     ) {
-                        Text("Registrarme")
+                        Text(
+                            text="Registrarme",
+                            color = MaterialTheme.colorScheme.onPrimary
+                        )
                     }
 
                     TextButton(onClick = viewModel::dismissLoginPrompt) {

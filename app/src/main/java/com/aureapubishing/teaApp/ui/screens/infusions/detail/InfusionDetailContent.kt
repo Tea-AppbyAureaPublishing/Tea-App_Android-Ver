@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.aureapubishing.teaApp.R
 import com.aureapubishing.teaApp.domain.model.Infusion
 import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.Alignment
 import com.aureapubishing.teaApp.ui.componets.FavoriteButton
 
 @Composable
@@ -54,16 +55,7 @@ fun InfusionDetailContent(
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
-            ) {
-                FavoriteButton(
-                    isFavorite = isFavorite,
-                    itemName = infusion.name,
-                    onClick = onToggleFavorite
-                )
-            }
+
             Text(
                 text = infusion.name,
                 modifier = Modifier.fillMaxWidth(),
@@ -144,13 +136,28 @@ fun InfusionDetailContent(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        Text(
-                            text = "Preparación",
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontFamily = FontFamily.Serif,
-                            fontWeight = FontWeight.Bold,
-                            color = colors.onSecondary
-                        )
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Preparación",
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontFamily = FontFamily.Serif,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.onSecondary,
+                                modifier = Modifier.weight(1f)
+                            )
+
+                            FavoriteButton(
+                                isFavorite = isFavorite,
+                                itemName = infusion.name,
+                                onClick = onToggleFavorite
+                            )
+                        }
+
 
                         infusion.preparations.forEach { preparation ->
                             PreparationCard(preparation)
