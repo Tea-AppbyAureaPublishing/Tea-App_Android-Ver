@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.aureapubishing.teaApp.R
 import com.aureapubishing.teaApp.domain.model.Infusion
 import androidx.compose.foundation.layout.Row
-import com.aureapubishing.teaApp.ui.components.FavoriteButton
+import com.aureapubishing.teaApp.ui.componets.FavoriteButton
 
 @Composable
 fun InfusionDetailContent(

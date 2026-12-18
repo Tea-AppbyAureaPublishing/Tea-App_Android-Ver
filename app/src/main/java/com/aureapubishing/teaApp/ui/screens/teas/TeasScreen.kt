@@ -34,14 +34,20 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.aureapubishing.teaApp.data.mapper.toFavorite
+import com.aureapubishing.teaApp.domain.model.FavoriteKey
+import com.aureapubishing.teaApp.domain.model.FavoriteType
+import com.aureapubishing.teaApp.ui.viewmodel.FavoritesViewModel
 
 @Composable
 fun TeasScreen(
     onNext: () -> Unit,
     onTeaClick: (Int) -> Unit,
     onAddPersonalTea: () -> Unit,
-    viewModel: TeaViewModel = hiltViewModel()
+    viewModel: TeaViewModel = hiltViewModel(),
+    favoritesViewModel: FavoritesViewModel = hiltViewModel()
 ) {
+    val favoriteKeys by favoritesViewModel.favoriteKeys.collectAsState()
     val teas by viewModel.teas.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val error by viewModel.error.collectAsState()
@@ -209,6 +215,10 @@ fun TeasScreen(
                         ) { tea ->
                             TeaCard(
                                 tea = tea,
+                                isFavorite = FavoriteKey(FavoriteType.INFUSION, tea.id) in favoriteKeys,
+                                onFavoriteClick = {
+                                    favoritesViewModel.toggleFavorite(tea.toFavorite())
+                                },
                                 onClick = {
                                     onTeaClick(tea.id)
                                 }

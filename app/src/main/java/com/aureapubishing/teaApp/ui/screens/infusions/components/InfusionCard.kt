@@ -17,7 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.aureapubishing.teaApp.domain.model.Infusion
-import com.aureapubishing.teaApp.ui.components.FavoriteButton
+import com.aureapubishing.teaApp.ui.componets.FavoriteButton
 
 @Composable
 fun InfusionCard(

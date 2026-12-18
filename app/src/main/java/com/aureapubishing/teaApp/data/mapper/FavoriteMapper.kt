@@ -29,3 +29,11 @@ fun Infusion.toFavorite() = Favorite(
     subtitle = botanicalName,
     description = description
 )
+
+fun Tea.toFavorite() = Favorite(
+    id = id,
+    type = FavoriteType.TEA,
+    name = name,
+    subtitle = null,
+    description = description
+)

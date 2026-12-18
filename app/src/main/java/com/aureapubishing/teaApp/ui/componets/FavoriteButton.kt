@@ -1,4 +1,4 @@
-package com.aureapubishing.teaApp.ui.components
+package com.aureapubishing.teaApp.ui.componets
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon

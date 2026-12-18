@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.aureapubishing.teaApp.domain.model.Favorite
 import com.aureapubishing.teaApp.domain.model.FavoriteType
-import com.aureapubishing.teaApp.ui.components.FavoriteButton
+import com.aureapubishing.teaApp.ui.componets.FavoriteButton
 import com.aureapubishing.teaApp.ui.components.FavoritesHost
 import com.aureapubishing.teaApp.ui.viewmodel.FavoritesViewModel
 
