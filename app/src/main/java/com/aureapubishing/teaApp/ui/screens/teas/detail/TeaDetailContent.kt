@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -14,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
@@ -22,9 +24,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.aureapubishing.teaApp.R
 import com.aureapubishing.teaApp.domain.model.Tea
+import com.aureapubishing.teaApp.ui.componets.FavoriteButton
 
 @Composable
-fun TeaDetailContent(tea: Tea) {
+fun TeaDetailContent(
+    tea: Tea,
+    isFavorite: Boolean,
+    onToggleFavorite: () -> Unit
+) {
     val colors = MaterialTheme.colorScheme
 
     Card(
@@ -118,13 +125,26 @@ fun TeaDetailContent(tea: Tea) {
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        Text(
-                            text = "Preparación",
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontFamily = FontFamily.Serif,
-                            fontWeight = FontWeight.Bold,
-                            color = colors.onSecondary
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Preparación",
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontFamily = FontFamily.Serif,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.onSecondary,
+                                modifier = Modifier.weight(1f)
+                            )
+
+                            FavoriteButton(
+                                isFavorite = isFavorite,
+                                itemName = tea.name,
+                                onClick = onToggleFavorite
+                            )
+                        }
 
                         tea.preparations.forEach { preparation ->
                             PreparationCard(preparation)

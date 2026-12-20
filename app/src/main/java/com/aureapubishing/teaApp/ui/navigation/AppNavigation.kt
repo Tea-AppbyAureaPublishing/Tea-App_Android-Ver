@@ -29,13 +29,13 @@ import com.aureapubishing.teaApp.ui.screens.home.HomeScreen
 import com.aureapubishing.teaApp.ui.screens.infusions.InfusionsScreen
 import com.aureapubishing.teaApp.ui.screens.login.LoginScreen
 import com.aureapubishing.teaApp.ui.screens.login.RegisterScreen
-import com.aureapubishing.teaApp.ui.screens.profile.EditProfileScreen
 import com.aureapubishing.teaApp.ui.screens.profile.ProfileScreen
-import com.aureapubishing.teaApp.ui.screens.personaltea.CreatePersonalTeaScreen
 import com.aureapubishing.teaApp.ui.screens.teas.TeasScreen
 import com.aureapubishing.teaApp.ui.screens.teas.detail.TeaDetailScreen
 import com.aureapubishing.teaApp.ui.viewmodel.AuthUiState
 import com.aureapubishing.teaApp.ui.screens.infusions.detail.InfusionDetailScreen
+import com.aureapubishing.teaApp.ui.screens.personaltea.CreatePersonalTeaScreen
+import com.aureapubishing.teaApp.ui.screens.personaltea.PersonalTeaDetailScreen
 
 // Mapa de rutas
 sealed class Screen(
@@ -53,7 +53,7 @@ sealed class Screen(
 
     data object EditProfile : Screen("editProfile", "Editar perfil")
     data object CreatePersonalTea : Screen("crear-te-propio", "Añadir té propio")
-
+    data object PersonalTeaDetail : Screen("detalle-te-propio", "Detalle del té propio")
     data object TeaDetail : Screen("detalle-te", "Detalle del té")
     data object InfusionDetail: Screen("detalle-infusion", "Detalle de la infusion")
 }
@@ -214,6 +214,24 @@ fun AppNavHost(
             )
         }
 
+        // Detalle del té/infusión propio
+        composable(
+            route = "${Screen.PersonalTeaDetail.route}/{personalTeaId}",
+            arguments = listOf(
+                navArgument("personalTeaId") {
+                    type = NavType.IntType
+                }
+            )
+        ) {
+            PersonalTeaDetailScreen(
+                onBack = {
+                    navController.popBackStack()
+                },
+                onRequireLogin = goToLogin,
+                onRequireRegister = goToRegister
+            )
+        }
+
         // Detalle del té
         composable(
             route = "${Screen.TeaDetail.route}/{teaId}",
@@ -226,7 +244,9 @@ fun AppNavHost(
             TeaDetailScreen(
                 onBack = {
                     navController.popBackStack()
-                }
+                },
+                onRequireLogin = goToLogin,
+                onRequireRegister = goToRegister
             )
         }
 
@@ -271,19 +291,14 @@ fun AppNavHost(
                         "${Screen.InfusionDetail.route}/$infusionId"
                     )
                 },
+                onPersonalTeaClick = { personalTeaId ->
+                    navController.navigate("${Screen.PersonalTeaDetail.route}/$personalTeaId")
+                },
                 onRequireLogin = goToLogin,
                 onRequireRegister = goToRegister
             )
         }
 
-        // Editar perfil
-        composable(Screen.EditProfile.route) {
-            EditProfileScreen(
-                onConfirm = {
-                    navController.popBackStack()
-                }
-            )
-        }
     }
 }
 

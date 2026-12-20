@@ -24,16 +24,31 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.aureapubishing.teaApp.data.mapper.toFavorite
+import com.aureapubishing.teaApp.domain.model.FavoriteKey
+import com.aureapubishing.teaApp.domain.model.FavoriteType
+import com.aureapubishing.teaApp.ui.componets.FavoritesHost
+import com.aureapubishing.teaApp.ui.viewmodel.FavoritesViewModel
 import com.aureapubishing.teaApp.ui.viewmodel.TeaDetailViewModel
 
 @Composable
 fun TeaDetailScreen(
     onBack: () -> Unit,
-    viewModel: TeaDetailViewModel = hiltViewModel()
+    onRequireLogin: () -> Unit,
+    onRequireRegister: () -> Unit,
+    viewModel: TeaDetailViewModel = hiltViewModel(),
+    favoritesViewModel: FavoritesViewModel = hiltViewModel()
 ) {
+    val favoriteKeys by favoritesViewModel.favoriteKeys.collectAsState()
     val tea by viewModel.tea.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val error by viewModel.error.collectAsState()
+
+    FavoritesHost(
+        viewModel = favoritesViewModel,
+        onRequireLogin = onRequireLogin,
+        onRequireRegister = onRequireRegister
+    )
 
     Column(
         modifier = Modifier
@@ -44,7 +59,13 @@ fun TeaDetailScreen(
     ) {
         when {
             tea != null -> {
-                TeaDetailContent(tea = tea!!)
+                TeaDetailContent(
+                    tea = tea!!,
+                isFavorite = FavoriteKey(FavoriteType.TEA, tea!!.id) in favoriteKeys,
+                    onToggleFavorite = {
+                        favoritesViewModel.toggleFavorite(tea!!.toFavorite())
+                    }
+                )
 
                 if (error != null) {
                     Text(
