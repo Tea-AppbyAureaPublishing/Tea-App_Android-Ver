@@ -1,9 +1,18 @@
-
 package com.aureapubishing.teaApp.ui.screens.profile
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -12,17 +21,22 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.aureapubishing.teaApp.R
-import androidx.compose.runtime.saveable.rememberSaveable
+import com.aureapubishing.teaApp.ui.viewmodel.ProfileViewModel
 
 // Pantalla principal del perfil
 @Composable
@@ -32,9 +46,12 @@ fun ProfileScreen(
     onAddPersonalTea: () -> Unit,
     onTeaClick: (Int) -> Unit,
     onInfusionClick: (Int) -> Unit,
+    onPersonalTeaClick: (Int) -> Unit,
     onRequireLogin: () -> Unit,
-    onRequireRegister: () -> Unit
+    onRequireRegister: () -> Unit,
+    viewModel: ProfileViewModel = hiltViewModel()
 ) {
+    val state by viewModel.state.collectAsState()
     var selectedSection by rememberSaveable { mutableStateOf<String?>(null) }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -46,7 +63,9 @@ fun ProfileScreen(
         ) {
             ProfileContent(
                 onEditProfileClick = onEditProfileClick,
-                onCerrarSesionCLick = onCerrarSesionClick
+                onCerrarSesionCLick = onCerrarSesionClick,
+                name = state.user?.name.orEmpty(),
+                email = state.user?.email.orEmpty()
             )
 
             ProfileOption(
@@ -59,6 +78,7 @@ fun ProfileScreen(
                 onAddPersonalTea = onAddPersonalTea,
                 onTeaClick = onTeaClick,
                 onInfusionClick = onInfusionClick,
+                onPersonalTeaClick = onPersonalTeaClick,
                 onRequireLogin = onRequireLogin,
                 onRequireRegister = onRequireRegister
             )
@@ -73,12 +93,16 @@ private fun SelectedProfileSection(
     onAddPersonalTea: () -> Unit,
     onTeaClick: (Int) -> Unit,
     onInfusionClick: (Int) -> Unit,
+    onPersonalTeaClick: (Int) -> Unit,
     onRequireLogin: () -> Unit,
     onRequireRegister: () -> Unit
 ) {
     when (selectedSection) {
         "Tés propios" -> {
-            MyTeasContent(onAddPersonalTea = onAddPersonalTea)
+            PersonalSection(
+                onPersonalTeaClick = onPersonalTeaClick,
+                onCreateClick = onAddPersonalTea
+            )
         }
 
         "Tés favoritos" -> {
@@ -100,7 +124,9 @@ private fun SelectedProfileSection(
 @Composable
 fun ProfileContent(
     onEditProfileClick: () -> Unit,
-    onCerrarSesionCLick: () -> Unit
+    onCerrarSesionCLick: () -> Unit,
+    name: String,
+    email: String
 ) {
     Column(
         modifier = Modifier
@@ -118,7 +144,9 @@ fun ProfileContent(
 
         ProfileUserCard(
             onEditProfileClick = onEditProfileClick,
-            onCerrarSesionClick = onCerrarSesionCLick
+            onCerrarSesionClick = onCerrarSesionCLick,
+            name = name,
+            email = email
         )
     }
 }
@@ -127,7 +155,9 @@ fun ProfileContent(
 @Composable
 fun ProfileUserCard(
     onEditProfileClick: () -> Unit,
-    onCerrarSesionClick: () -> Unit
+    onCerrarSesionClick: () -> Unit,
+    name: String,
+    email: String
 ) {
     Column(
         modifier = Modifier
@@ -145,11 +175,13 @@ fun ProfileUserCard(
             horizontalArrangement = Arrangement.spacedBy(25.dp)
         ) {
             ProfileImage()
-            ProfileUserInformation()
+            ProfileUserInformation(
+                name = name,
+                email = email
+            )
         }
 
         ProfileUserClick(
-            onEditProfileClick = onEditProfileClick,
             onCerrarSesionClick = onCerrarSesionClick
         )
     }
@@ -181,13 +213,16 @@ private fun ProfileImage() {
 
 // Nombre y correo
 @Composable
-private fun ProfileUserInformation() {
+private fun ProfileUserInformation(
+    name: String,
+    email: String
+) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "Nombre de usuario",
+            text = name,
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
@@ -195,7 +230,7 @@ private fun ProfileUserInformation() {
         Spacer(modifier = Modifier.height(5.dp))
 
         Text(
-            text = "correo@ejemplo.com",
+            text = email,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -205,7 +240,6 @@ private fun ProfileUserInformation() {
 // Botones de editar perfil y cerrar sesión
 @Composable
 private fun ProfileUserClick(
-    onEditProfileClick: () -> Unit,
     onCerrarSesionClick: () -> Unit
 ) {
     Row(
@@ -216,7 +250,7 @@ private fun ProfileUserClick(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Button(
-            onClick = onEditProfileClick,
+            onClick = {},
             modifier = Modifier.weight(1f),
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.inverseSurface,
@@ -320,74 +354,6 @@ private fun ProfileSectionButton(
             text = section,
             style = MaterialTheme.typography.labelSmall,
             maxLines = 1
-        )
-    }
-}
-
-// Contenido de la sección de tés propios
-@Composable
-fun MyTeasContent(
-    onAddPersonalTea: () -> Unit
-) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 150.dp)
-            .padding(horizontal = 20.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 80.dp)
-        ) {
-            EmptySectionContent("Todavía no tienes tés propios")
-        }
-
-        // Botón para añadir un té propio
-        Button(
-            onClick = onAddPersonalTea,
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(22.dp)
-                .size(58.dp),
-            shape = CircleShape,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.tertiary,
-                contentColor = MaterialTheme.colorScheme.onTertiary
-            ),
-            contentPadding = PaddingValues(0.dp)
-        ) {
-            Image(
-                painter = painterResource(R.drawable.add),
-                contentDescription = "Añadir té propio",
-                modifier = Modifier.size(30.dp),
-                colorFilter = ColorFilter.tint(
-                    MaterialTheme.colorScheme.onTertiary
-                )
-            )
-        }
-    }
-}
-
-// Tarjeta individual de un té propio
-@Composable
-private fun MyTeaItem(tea: String) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 12.dp)
-            .background(
-                color = MaterialTheme.colorScheme.surface,
-                shape = RoundedCornerShape(16.dp)
-            )
-            .padding(18.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Text(
-            text = tea,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface
         )
     }
 }

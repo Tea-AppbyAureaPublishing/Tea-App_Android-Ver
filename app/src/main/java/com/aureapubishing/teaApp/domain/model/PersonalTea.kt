@@ -9,7 +9,10 @@ data class PersonalTea(
     val id: Int,
     val name: String,
     val type: PersonalTeaType,
-    val description: String? = null
+    val description: String? = null,
+    val benefits: List<String> = emptyList(),
+    val tastingNotes: List<String> = emptyList(),
+    val preparations: List<Preparation> = emptyList()
 )
 
 data class PersonalTeaOption(

@@ -8,6 +8,8 @@ import com.aureapubishing.teaApp.domain.model.PersonalTea
 import com.aureapubishing.teaApp.domain.model.PersonalTeaOption
 import com.aureapubishing.teaApp.domain.model.PersonalTeaType
 import com.aureapubishing.teaApp.domain.repository.PersonalTeaRepository
+import com.aureapubishing.teaApp.data.remote.dto.PersonalTeaPreparationResponseDto
+import com.aureapubishing.teaApp.domain.model.Preparation
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -31,10 +33,30 @@ class PersonalTeaRepositoryImpl @Inject constructor(
     override suspend fun getMine(): List<PersonalTea> =
         personalTeaApi.getPersonalTeas().data.map { it.toDomain() }
 
+    override suspend fun getById(id: Int): PersonalTea =
+        personalTeaApi.getPersonalTea(id).data.toDomain()
+
     private fun PersonalTeaDto.toDomain() = PersonalTea(
         id = id,
         name = name,
-        type = PersonalTeaType.valueOf(type),
-        description = description
+        type = PersonalTeaType.entries.firstOrNull {
+            it.apiValue.equals(type, ignoreCase = true)
+        } ?: PersonalTeaType.TEA,
+        description = description,
+        benefits = benefits.map { it.benefit.label },
+        tastingNotes = tastingNotes.map { it.tastingNote.label },
+        preparations = preparations.map { it.toDomain() }
+    )
+
+    private fun PersonalTeaPreparationResponseDto.toDomain() = Preparation(
+        id = id,
+        name = name,
+        method = method,
+        temperature = temperature ?: "",
+        time = time ?: "",
+        quantity = quantity ?: "",
+        instructions = instructions,
+        isPrimary = false,
+        tools = emptyList()
     )
 }

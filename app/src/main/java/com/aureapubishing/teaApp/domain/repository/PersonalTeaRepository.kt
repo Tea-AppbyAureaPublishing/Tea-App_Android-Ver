@@ -9,4 +9,5 @@ interface PersonalTeaRepository {
     suspend fun getTastingNotes(): List<PersonalTeaOption>
     suspend fun create(request: PersonalTeaCreateRequestDto): PersonalTea
     suspend fun getMine(): List<PersonalTea>
+    suspend fun getById(id: Int): PersonalTea
 }

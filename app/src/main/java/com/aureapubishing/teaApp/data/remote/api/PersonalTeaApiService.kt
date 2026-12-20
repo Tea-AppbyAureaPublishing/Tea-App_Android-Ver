@@ -7,6 +7,7 @@ import com.aureapubishing.teaApp.data.remote.dto.PersonalTeaDto
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.Path
 
 interface PersonalTeaApiService {
 
@@ -17,9 +18,16 @@ interface PersonalTeaApiService {
     suspend fun createPersonalTea(
         @Body request: PersonalTeaCreateRequestDto
     ): PersonalTeaCreateResponseDto
+
+    @GET("api/personal-teas/{id}")
+    suspend fun getPersonalTea(@Path("id") id: Int): PersonalTeaResponseDto
 }
 
 @kotlinx.serialization.Serializable
 data class PersonalTeaListResponseDto(
     val data: List<PersonalTeaDto>
+)
+@kotlinx.serialization.Serializable
+data class PersonalTeaResponseDto(
+    val data: PersonalTeaDto
 )
