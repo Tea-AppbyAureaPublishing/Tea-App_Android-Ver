@@ -33,3 +33,21 @@ data class AuthResponseDto(
 data class AuthErrorDto(
     val message: String
 )
+
+@Serializable
+data class UserDto(
+    val id: Int,
+    val name: String,
+    val email: String
+)
+@Serializable
+data class UpdateProfileRequestDto(
+    val name: String? = null,
+    val email: String? = null
+)
+
+@Serializable
+data class ChangePasswordRequestDto(
+    val currentPassword: String,
+    val newPassword: String
+)

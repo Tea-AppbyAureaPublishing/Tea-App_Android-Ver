@@ -1,6 +1,7 @@
 package com.aureapubishing.teaApp.domain.repository
 
 import com.aureapubishing.teaApp.data.remote.dto.AuthResponseDto
+import com.aureapubishing.teaApp.data.remote.dto.UserDto
 
 interface AuthRepository {
 
@@ -16,4 +17,6 @@ interface AuthRepository {
     ): AuthResponseDto
 
     suspend fun logout()
+
+    suspend fun getCurrentUser(): UserDto
 }
